@@ -167,6 +167,9 @@ body.cursor-on,body.cursor-on a,body.cursor-on button{cursor:none}
   overflow:hidden;
 }
 .intro__scene{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
+.intro__bar{position:absolute;left:0;right:0;height:9vh;background:#000;z-index:2;pointer-events:none;transform:scaleY(0)}
+.intro__bar--top{top:0;transform-origin:50% 0}
+.intro__bar--bottom{bottom:0;transform-origin:50% 100%}
 .aperture{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 .blade{fill:#000}
 .aperture__ring{
@@ -245,7 +248,7 @@ body.cursor-on,body.cursor-on a,body.cursor-on button{cursor:none}
 .nav{
   position:fixed;top:0;left:0;right:0;z-index:110;
   display:flex;align-items:center;justify-content:space-between;
-  padding:22px var(--pad);
+  padding:clamp(24px,3.4vh,34px) var(--pad);
   transition:background .45s var(--ease), padding .45s var(--ease), border-color .45s;
   border-bottom:1px solid transparent;
   opacity:0;
@@ -254,25 +257,25 @@ body.cursor-on,body.cursor-on a,body.cursor-on button{cursor:none}
   background:rgba(0,0,0,.82);
   backdrop-filter:blur(8px);
   border-bottom-color:rgba(200,16,46,.35);
-  padding-top:14px;padding-bottom:14px;
+  padding-top:20px;padding-bottom:20px;
 }
 .nav__logo-mark{
   font-family:var(--display);font-weight:700;
-  font-size:13px;letter-spacing:.34em;text-transform:uppercase;
+  font-size:clamp(16px,1.35vw,20px);letter-spacing:.32em;text-transform:uppercase;
   display:flex;gap:.34em;
 }
 .nav__logo-mark i{font-style:normal;color:var(--red)}
-.nav__logo-img{height:26px;width:auto}
+.nav__logo-img{height:34px;width:auto}
 
-.nav__links{display:flex;gap:clamp(20px,2.6vw,44px)}
+.nav__links{display:flex;gap:clamp(26px,3.2vw,56px)}
 .nav__links a{
   position:relative;
-  font-family:var(--mono);font-size:11px;letter-spacing:.24em;
-  text-transform:uppercase;color:rgba(255,255,255,.72);
+  font-family:var(--mono);font-size:clamp(12px,.95vw,14px);letter-spacing:.24em;
+  text-transform:uppercase;color:rgba(255,255,255,.78);
   transition:color .3s;
 }
 .nav__links a::after{
-  content:"";position:absolute;left:0;bottom:-7px;
+  content:"";position:absolute;left:0;bottom:-9px;
   width:100%;height:1px;background:var(--red);
   transform:scaleX(0);transform-origin:left;
   transition:transform .4s var(--ease);
@@ -280,15 +283,15 @@ body.cursor-on,body.cursor-on a,body.cursor-on button{cursor:none}
 .nav__links a:hover{color:var(--white)}
 .nav__links a:hover::after{transform:scaleX(1)}
 
-.nav__toggle{display:none;width:30px;height:16px;position:relative}
+.nav__toggle{display:none;width:36px;height:20px;position:relative}
 .nav__toggle span{
   position:absolute;left:0;width:100%;height:1px;background:var(--white);
   transition:transform .4s var(--ease), opacity .3s;
 }
 .nav__toggle span:first-child{top:3px}
 .nav__toggle span:last-child{bottom:3px;width:60%}
-.nav__toggle.is-open span:first-child{top:8px;transform:rotate(45deg)}
-.nav__toggle.is-open span:last-child{bottom:7px;width:100%;transform:rotate(-45deg)}
+.nav__toggle.is-open span:first-child{top:10px;transform:rotate(45deg)}
+.nav__toggle.is-open span:last-child{bottom:9px;width:100%;transform:rotate(-45deg)}
 
 .menu{
   position:fixed;inset:0;z-index:105;

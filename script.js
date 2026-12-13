@@ -7,7 +7,7 @@
 
    1.  env()          environment flags: mobile, reduced motion, touch
    2.  initCursor()   custom cinematic cursor
-   3.  initIntro()    3D camera -> lens push-in -> click -> flash -> title card
+   3.  initIntro()    3D product reveal -> orbit -> lens push-in -> click -> flash -> title card
    4.  initNav()      sticky nav + fullscreen mobile menu
    5.  initScene()    Three.js ambient camera environment
    6.  initHero()     portrait parallax / depth-of-field
@@ -113,68 +113,103 @@
   }
 
   /* ---------- 3. OPENING SEQUENCE ----------
-     A 3D cinema camera (built from Three.js primitives) emerges from
-     darkness, turns to face the viewer, pulls focus, then the view
-     pushes into the lens. The iris snaps shut (CLICK), a white flash
-     fills the screen, and the movie title card resolves before the
-     site is revealed.
+     A cinematic product reveal of a 3D cinema camera (Three.js), shot
+     like a commercial:
 
-       CAMERA  →  FOCUS PULL  →  PUSH INTO LENS  →  CLICK  →  FLASH
-               →  TITLE CARD  →  WEBSITE
+       MACRO LENS + LIGHT SWEEP  →  ORBIT OUT TO HERO 3/4  →  SWING TO
+       FACE THE LENS + GLINT  →  DOLLY-ZOOM PUSH INTO THE GLASS  →  IRIS
+       SNAP  →  CLICK  →  FLASH  →  TITLE CARD  →  WEBSITE
 
-     Everything the 3D scene needs lives inside this module and is
-     disposed when the intro ends, so it costs nothing afterwards.   */
+     Physically based materials pick up reflections from a small
+     generated studio (soft boxes), the camera sits on a fading
+     reflective floor under a light beam, and the virtual camera flies
+     along a smooth spline. Everything is disposed when the intro ends. */
 
-  /* Build a small texture of vertical ribs (focus / iris ring grip). */
-  function makeRibTexture() {
+  /* ---- canvas textures ---- */
+  function canvasTex(w, h, paint) {
     var c = document.createElement('canvas');
-    c.width = 256; c.height = 16;
-    var x = c.getContext('2d');
-    x.fillStyle = '#0c0c0c'; x.fillRect(0, 0, 256, 16);
-    for (var i = 0; i < 256; i += 4) {
-      x.fillStyle = i % 8 ? '#1a1a1a' : '#262626';
-      x.fillRect(i, 0, 2, 16);
-    }
-    /* a few white focus-scale ticks + one red index */
-    x.fillStyle = 'rgba(255,255,255,.85)';
-    for (var t = 20; t < 256; t += 36) x.fillRect(t, 2, 1, 5);
-    x.fillStyle = '#C8102E'; x.fillRect(128, 0, 2, 16);
-    var tex = new THREE.CanvasTexture(c);
+    c.width = w; c.height = h;
+    paint(c.getContext('2d'), w, h);
+    var t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+
+  /* knurled grip for focus / iris rings, with scale ticks and a red index */
+  function makeRibTexture() {
+    var tex = canvasTex(512, 32, function (x, w, h) {
+      x.fillStyle = '#0d0d0e'; x.fillRect(0, 0, w, h);
+      for (var i = 0; i < w; i += 6) {
+        x.fillStyle = i % 12 ? '#1b1b1d' : '#2a2a2d';
+        x.fillRect(i, 0, 3, h);
+      }
+      x.fillStyle = 'rgba(255,255,255,.9)';
+      for (var t = 18; t < w; t += 42) x.fillRect(t, 3, 1.5, 9);
+      x.fillStyle = '#C8102E'; x.fillRect(w / 2, 0, 3, h);
+    });
     tex.wrapS = THREE.RepeatWrapping;
     tex.repeat.set(2, 1);
     return tex;
   }
 
-  /* The lens glass is a live canvas: dark glass, a 6-blade iris whose
+  /* soft round sprite / radial alpha */
+  function makeRadial(stops) {
+    return canvasTex(256, 256, function (x, w, h) {
+      var g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+      stops.forEach(function (s) { g.addColorStop(s[0], s[1]); });
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+    });
+  }
+
+  /* the side monitor shows a tiny live-view UI */
+  function makeScreenTexture() {
+    return canvasTex(256, 176, function (x, w, h) {
+      var g = x.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#2a0810'); g.addColorStop(1, '#07070a');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 2;
+      x.strokeRect(w * .12, h * .16, w * .76, h * .68);
+      x.beginPath(); x.moveTo(w / 2 - 10, h / 2); x.lineTo(w / 2 + 10, h / 2);
+      x.moveTo(w / 2, h / 2 - 10); x.lineTo(w / 2, h / 2 + 10); x.stroke();
+      x.fillStyle = '#C8102E'; x.beginPath(); x.arc(w * .14, h * .08, 5, 0, 7); x.fill();
+      x.fillStyle = 'rgba(255,255,255,.8)'; x.font = '600 13px monospace';
+      x.fillText('REC  00:00:04:12', w * .2, h * .11);
+      x.fillText('ISO 800   1/50   T2.8', w * .12, h * .95);
+    });
+  }
+
+  /* The lens glass is a live canvas: deep glass, a 6-blade iris whose
      opening we animate, and faint coating reflections. */
   function makeGlass(size) {
     var c = document.createElement('canvas');
     c.width = c.height = size;
     var ctx = c.getContext('2d');
     var tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    var last = -1;
 
     function draw(iris, spin) {
+      var key = Math.round(iris * 400) + '|' + Math.round(spin * 60);
+      if (key === last) return;
+      last = key;
       var s = size, h = s / 2;
       ctx.clearRect(0, 0, s, s);
 
-      /* glass body */
-      var g = ctx.createRadialGradient(h, h, 0, h, h, h);
-      g.addColorStop(0, '#050507');
-      g.addColorStop(0.7, '#0b0b0f');
-      g.addColorStop(1, '#1a1a1e');
+      var g = ctx.createRadialGradient(h * .9, h * .85, 0, h, h, h);
+      g.addColorStop(0, '#0a0b12');
+      g.addColorStop(0.65, '#06060a');
+      g.addColorStop(1, '#16161c');
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(h, h, h, 0, Math.PI * 2); ctx.fill();
 
-      /* element edges */
-      ctx.strokeStyle = 'rgba(255,255,255,.06)';
+      ctx.strokeStyle = 'rgba(255,255,255,.07)';
       ctx.lineWidth = s * 0.004;
-      [0.93, 0.8, 0.62].forEach(function (r) {
+      [0.94, 0.82, 0.66].forEach(function (r) {
         ctx.beginPath(); ctx.arc(h, h, h * r, 0, Math.PI * 2); ctx.stroke();
       });
 
-      /* iris blades: grey field with a black hexagonal opening */
       var rb = h * 0.56;
-      ctx.fillStyle = '#141417';
+      ctx.fillStyle = '#121216';
       ctx.beginPath(); ctx.arc(h, h, rb, 0, Math.PI * 2); ctx.fill();
 
       var ri = Math.max(0.001, rb * iris);
@@ -188,8 +223,7 @@
       }
       ctx.closePath(); ctx.fill();
 
-      /* blade seams */
-      ctx.strokeStyle = 'rgba(255,255,255,.09)';
+      ctx.strokeStyle = 'rgba(255,255,255,.1)';
       ctx.lineWidth = s * 0.003;
       for (var j = 0; j < 6; j++) {
         var b = rot + j * Math.PI / 3;
@@ -199,15 +233,15 @@
         ctx.stroke();
       }
 
-      /* coating reflections — kept faint on purpose */
+      /* multi-coating reflections */
       ctx.lineCap = 'round';
-      ctx.lineWidth = s * 0.012;
-      ctx.strokeStyle = 'rgba(200,16,46,.45)';
-      ctx.beginPath(); ctx.arc(h, h, h * 0.74, -2.5 + spin * 0.4, -1.7 + spin * 0.4); ctx.stroke();
-      ctx.strokeStyle = 'rgba(150,160,255,.16)';
-      ctx.beginPath(); ctx.arc(h, h, h * 0.86, 0.4 - spin * 0.3, 1.1 - spin * 0.3); ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,.55)';
-      ctx.beginPath(); ctx.arc(h * 0.7, h * 0.66, s * 0.012, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = s * 0.014;
+      ctx.strokeStyle = 'rgba(200,16,46,.5)';
+      ctx.beginPath(); ctx.arc(h, h, h * 0.75, -2.5 + spin * 0.4, -1.75 + spin * 0.4); ctx.stroke();
+      ctx.strokeStyle = 'rgba(120,140,255,.22)';
+      ctx.beginPath(); ctx.arc(h, h, h * 0.87, 0.4 - spin * 0.3, 1.15 - spin * 0.3); ctx.stroke();
+      ctx.strokeStyle = 'rgba(80,255,170,.10)';
+      ctx.beginPath(); ctx.arc(h, h, h * 0.62, 2.2 + spin * 0.2, 2.7 + spin * 0.2); ctx.stroke();
 
       tex.needsUpdate = true;
     }
@@ -216,55 +250,105 @@
     return { texture: tex, draw: draw };
   }
 
+  /* rounded box: extruded rounded rectangle, centred, depth along Z */
+  function roundedBoxGeo(w, h, d, r) {
+    r = Math.min(r, w / 2 - .001, h / 2 - .001, d / 2 - .001);
+    var x = -w / 2 + r, y = -h / 2 + r, iw = w - 2 * r, ih = h - 2 * r;
+    var rc = Math.min(r, iw / 2, ih / 2) * 0.6;
+    var s = new THREE.Shape();
+    s.moveTo(x + rc, y);
+    s.lineTo(x + iw - rc, y);
+    s.quadraticCurveTo(x + iw, y, x + iw, y + rc);
+    s.lineTo(x + iw, y + ih - rc);
+    s.quadraticCurveTo(x + iw, y + ih, x + iw - rc, y + ih);
+    s.lineTo(x + rc, y + ih);
+    s.quadraticCurveTo(x, y + ih, x, y + ih - rc);
+    s.lineTo(x, y + rc);
+    s.quadraticCurveTo(x, y, x + rc, y);
+    var g = new THREE.ExtrudeGeometry(s, {
+      depth: Math.max(.001, d - 2 * r), bevelEnabled: true,
+      bevelThickness: r, bevelSize: r, bevelSegments: 4, curveSegments: 4
+    });
+    g.center();
+    return g;
+  }
+
   /* Assemble the cinema camera. Lens axis points at +Z (toward us). */
   function buildCinemaCamera() {
     var group = new THREE.Group();
-
-    var mBody  = new THREE.MeshStandardMaterial({ color: 0x141414, metalness: .55, roughness: .42 });
-    var mDark  = new THREE.MeshStandardMaterial({ color: 0x090909, metalness: .4,  roughness: .65 });
-    var mMetal = new THREE.MeshStandardMaterial({ color: 0x2c2c2c, metalness: .9,  roughness: .28 });
-    var mRed   = new THREE.MeshStandardMaterial({ color: 0xC8102E, emissive: 0xC8102E, emissiveIntensity: .35, metalness: .3, roughness: .4 });
-    var ribTex = makeRibTexture();
-    var mRib   = new THREE.MeshStandardMaterial({ map: ribTex, metalness: .5, roughness: .5 });
-
-    function box(w, h, d, x, y, z, m) {
-      var mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-      mesh.position.set(x, y, z);
-      group.add(mesh);
-      return mesh;
+    var mats = [];
+    /* hex colours are sRGB: convert, or reds turn pink under sRGB output */
+    function pm(o) {
+      var m = new THREE.MeshPhysicalMaterial(o);
+      m.color.convertSRGBToLinear(); m.emissive.convertSRGBToLinear();
+      mats.push(m); return m;
     }
+
+    var mBody  = pm({ color: 0x1d1d21, metalness: .5, roughness: .42, clearcoat: .5, clearcoatRoughness: .3 });
+    var mDark  = pm({ color: 0x141416, metalness: .3, roughness: .7 });
+    var mMetal = pm({ color: 0x4a4a50, metalness: 1, roughness: .3 });
+    var mChrome = pm({ color: 0x9a9aa2, metalness: 1, roughness: .16 });
+    var mRed   = pm({ color: 0xC8102E, emissive: 0x6e0718, emissiveIntensity: 1, metalness: .1, roughness: .5, toneMapped: false });
+    var mRib   = pm({ map: makeRibTexture(), metalness: .35, roughness: .55 });
+    var mFoam  = pm({ color: 0x151517, metalness: 0, roughness: 1 });
+
+    function add(mesh, x, y, z) { mesh.position.set(x, y, z); group.add(mesh); return mesh; }
+    function rbox(w, h, d, r, x, y, z, m) { return add(new THREE.Mesh(roundedBoxGeo(w, h, d, r), m), x, y, z); }
+    function box(w, h, d, x, y, z, m) { return add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), x, y, z); }
     /* cylinders along Z: wrap in a group rotated onto the lens axis,
        so mesh.rotation.y spins the part around that axis */
-    function cyl(rt, rb, len, z, m, parent, open) {
+    function cyl(rt, rb, len, z, m, parent, open, seg) {
       var wrap = new THREE.Group();
       wrap.rotation.x = Math.PI / 2;
       wrap.position.z = z;
-      var mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, len, 64, 1, !!open), m);
+      var mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, len, seg || 64, 1, !!open), m);
       wrap.add(mesh);
       (parent || group).add(wrap);
       return mesh;
     }
 
     /* body + accessories */
-    box(2.0, 1.7, 2.8, 0, 0, -0.6, mBody);                 /* main body       */
-    box(2.02, 0.035, 2.82, 0, -0.52, -0.6, mRed);          /* red accent band */
-    box(1.7, 1.45, 0.5, 0, -0.05, -2.25, mDark);           /* battery plate   */
-    box(1.62, 1.62, 0.12, 0, 0, 0.86, mMetal);             /* lens mount plate*/
-    box(0.28, 0.2, 2.5, 0, 1.36, -0.55, mDark);            /* top handle      */
-    box(0.22, 0.5, 0.22, 0, 1.08, 0.45, mMetal);           /* handle posts    */
-    box(0.22, 0.5, 0.22, 0, 1.08, -1.55, mMetal);
-    box(0.08, 0.95, 1.35, 1.06, 0.1, -0.5, mDark);         /* side monitor    */
-    var screen = box(0.01, 0.78, 1.18, 1.105, 0.1, -0.5,
-      new THREE.MeshBasicMaterial({ color: 0x1a0306 }));
-    box(0.5, 0.45, 0.95, -1.2, 0.55, -1.65, mBody);        /* EVF             */
-    var eye = cyl(0.2, 0.24, 0.35, -2.3, mDark);           /* EVF eyecup      */
-    eye.parent.position.set(-1.2, 0.55, -2.3);
-    box(1.2, 0.18, 1.8, 0, -0.95, -0.6, mMetal);           /* base plate      */
+    rbox(2.0, 1.7, 2.8, .14, 0, 0, -0.6, mBody);              /* main body        */
+    box(0.012, 0.04, 2.4, 1.004, -0.52, -0.6, mRed);           /* red accent lines */
+    box(0.012, 0.04, 2.4, -1.004, -0.52, -0.6, mRed);
+    rbox(1.74, 1.5, 0.5, .08, 0, -0.05, -2.2, mDark);          /* battery plate    */
+    rbox(1.66, 1.66, 0.14, .06, 0, 0, 0.86, mMetal);           /* lens mount plate */
+    rbox(0.32, 0.22, 2.6, .1, 0, 1.38, -0.55, mDark);          /* top handle       */
+    rbox(0.24, 0.48, 0.24, .05, 0, 1.08, 0.45, mMetal);        /* handle posts     */
+    rbox(0.24, 0.48, 0.24, .05, 0, 1.08, -1.55, mMetal);
+    rbox(0.1, 0.98, 1.4, .04, 1.07, 0.12, -0.5, mDark);        /* side monitor     */
+    var screen = box(0.01, 0.8, 1.2, 1.125, 0.12, -0.5,
+      new THREE.MeshBasicMaterial({ map: makeScreenTexture(), toneMapped: false }));
+    screen.rotation.y = 0;
+    rbox(0.52, 0.46, 0.98, .08, -1.2, 0.55, -1.62, mBody);     /* EVF              */
+    var eye = cyl(0.2, 0.25, 0.36, 0, mFoam);                  /* EVF eyecup       */
+    eye.parent.position.set(-1.2, 0.55, -2.28);
+    rbox(1.24, 0.18, 1.9, .05, 0, -0.95, -0.6, mMetal);        /* base plate       */
+
+    /* side vents + buttons */
+    for (var v = 0; v < 7; v++) box(0.02, 0.045, 0.95, -1.005, 0.12 + v * 0.085, -1.05, mDark);
+    for (var bt = 0; bt < 3; bt++) rbox(0.05, 0.13, 0.13, .02, -1.02, -0.22, -0.35 + bt * 0.2, mChrome);
+    var rec = cyl(0.07, 0.07, 0.05, 0, mRed, null, false, 32);  /* REC button      */
+    rec.parent.rotation.x = 0; rec.parent.position.set(0.55, 0.875, -1.6);
+
+    /* 15mm rods under the lens */
+    [-0.3, 0.3].forEach(function (x) {
+      var rod = cyl(0.045, 0.045, 3.4, 0, mChrome, null, false, 24);
+      rod.parent.position.set(x, -1.12, 0.3);
+    });
+    rbox(0.9, 0.14, 0.3, .04, 0, -1.12, 1.4, mDark);           /* rod clamp        */
+
+    /* shotgun mic on top */
+    rbox(0.16, 0.22, 0.2, .04, 0.55, 1.18, 0.1, mDark);        /* holder           */
+    var mic = cyl(0.085, 0.085, 1.3, 0, mDark, null, false, 32);
+    mic.parent.position.set(0.55, 1.36, 0.55);
+    var foam = cyl(0.11, 0.11, 0.42, 0, mFoam, null, false, 32);
+    foam.parent.position.set(0.55, 1.36, 1.28);
 
     /* red tally light */
     var tally = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 16),
-      new THREE.MeshBasicMaterial({ color: 0xC8102E }));
-    tally.position.set(0.72, 0.68, 0.84);
+      new THREE.MeshBasicMaterial({ color: 0xff2040, toneMapped: false }));
+    tally.position.set(0.72, 0.7, 0.94);
     group.add(tally);
 
     /* lens */
@@ -272,32 +356,63 @@
     lens.position.z = 0.92;
     group.add(lens);
 
-    cyl(0.8, 0.8, 0.18, 0.09, mMetal, lens);               /* mount ring      */
-    var irisRing  = cyl(0.7, 0.7, 0.32, 0.42, mRib, lens); /* iris ring       */
-    cyl(0.64, 0.7, 1.9, 1.1, mBody, lens);                 /* barrel          */
-    var focusRing = cyl(0.73, 0.73, 0.55, 1.05, mRib, lens); /* focus ring    */
-    cyl(0.705, 0.705, 0.04, 1.47, mRed, lens);             /* red index ring  */
-    var hoodMat = mDark.clone(); hoodMat.side = THREE.DoubleSide;
-    cyl(0.8, 0.69, 0.36, 2.2, hoodMat, lens, true);        /* front hood      */
+    cyl(0.8, 0.8, 0.18, 0.09, mMetal, lens);                     /* mount ring     */
+    var irisRing  = cyl(0.7, 0.7, 0.32, 0.42, mRib, lens);       /* iris ring      */
+    cyl(0.64, 0.7, 1.9, 1.1, mBody, lens);                       /* barrel         */
+    var focusRing = cyl(0.735, 0.735, 0.55, 1.05, mRib, lens);   /* focus ring     */
+    cyl(0.708, 0.708, 0.04, 1.47, mRed, lens);                   /* red index ring */
+    cyl(0.71, 0.71, 0.02, 1.62, mChrome, lens);                  /* chrome trim    */
+    var hoodMat = mDark.clone(); hoodMat.side = THREE.DoubleSide; mats.push(hoodMat);
+    cyl(0.82, 0.69, 0.36, 2.2, hoodMat, lens, true);             /* front hood     */
 
-    /* glass */
-    var glass = makeGlass(isMobile() ? 384 : 768);
+    /* glass: the iris canvas, plus a glossy coat that mirrors the studio */
+    var glass = makeGlass(isMobile() ? 512 : 1024);
     var glassMesh = new THREE.Mesh(new THREE.CircleGeometry(0.64, 64),
       new THREE.MeshBasicMaterial({ map: glass.texture }));
     glassMesh.position.z = 2.06;
     lens.add(glassMesh);
+    var coat = pm({ color: 0x000000, metalness: 0, roughness: .04, clearcoat: 1, clearcoatRoughness: .02, transparent: true, opacity: 1, depthWrite: false, blending: THREE.AdditiveBlending });
+    var coatMesh = new THREE.Mesh(new THREE.SphereGeometry(1.6, 48, 16, 0, Math.PI * 2, 0, 0.41), coat);
+    coatMesh.rotation.x = Math.PI / 2;
+    coatMesh.position.z = 2.06 - 1.6 * Math.cos(0.41) + 0.005;
+    lens.add(coatMesh);
 
     /* re-centre the model on its own middle so it turns in place */
     var OFFSET_Z = -0.4, OFFSET_Y = -0.25;
     group.children.forEach(function (c) { c.position.z += OFFSET_Z; c.position.y += OFFSET_Y; });
 
     return {
-      group: group, tally: tally, screen: screen,
+      group: group, tally: tally, mats: mats,
       focusRing: focusRing, irisRing: irisRing,
       glass: glass,
       glassZ: 0.92 + 2.06 + OFFSET_Z,
-      glassY: OFFSET_Y
+      glassY: OFFSET_Y,
+      floorY: -1.12 - 0.045 + OFFSET_Y - 0.02
     };
+  }
+
+  /* a tiny studio for reflections: dark room, white soft boxes, red strip */
+  function makeStudioEnv(renderer) {
+    var env = new THREE.Scene();
+    var room = new THREE.Mesh(new THREE.BoxGeometry(30, 20, 30),
+      new THREE.MeshBasicMaterial({ color: 0x050506, side: THREE.BackSide }));
+    env.add(room);
+    function panel(w, h, color, k, x, y, z) {
+      var m = new THREE.MeshBasicMaterial({ color: color, side: THREE.DoubleSide });
+      m.color.convertSRGBToLinear().multiplyScalar(k);
+      var p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+      p.position.set(x, y, z); p.lookAt(0, 0, 0);
+      env.add(p);
+    }
+    panel(10, 6, 0xffffff, 1.7, 0, 9, 2);      /* overhead soft box   */
+    panel(2, 9, 0xffffff, 2.2, 10, 1, 6);      /* right strip         */
+    panel(2, 9, 0xC8102E, 1.8, -10, 1, -4);    /* red rim strip       */
+    panel(6, 3, 0xffffff, 0.5, -6, 2, 10);     /* soft front fill     */
+    var pm = new THREE.PMREMGenerator(renderer);
+    var tex = pm.fromScene(env, 0.035).texture;
+    pm.dispose();
+    env.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+    return tex;
   }
 
   function initIntro() {
@@ -308,6 +423,7 @@
     var flash = $('#flash');
     var lines = $$('[data-line]');
     var skip = $('#introSkip');
+    var bars = $$('.intro__bar');
     var done = false;
 
     /* Hands over to the website. Safe to call more than once. */
@@ -328,109 +444,210 @@
     /* pages without the opening sequence reveal at once */
     if (REDUCED || !intro) { revealSite(); return; }
 
-    /* ---- 3D camera stage ---- */
-    var S = {                 /* every animated 3D value lives here  */
-      light: 0,               /* 0 = darkness, 1 = fully lit          */
-      rotY: -1.15,            /* camera body yaw (3/4 side view)      */
-      rotX: 0.2,
-      dolly: 0,               /* 0 = wide, 1 = mid, 2 = inside lens   */
-      look: 0,                /* 0 = look at body, 1 = look at glass  */
-      focus: 0,               /* focus ring rotation                  */
-      iris: 1                 /* 1 = open, 0 = closed                 */
+    /* ---- 3D stage ---- */
+    var S = {                 /* every animated 3D value lives here       */
+      light: 0,               /* 0 = darkness, 1 = fully lit               */
+      sweep: 0,               /* travelling light: 0 -> 1 across the body  */
+      path: 0,                /* virtual camera along its spline, 0 -> 1   */
+      push: 0,                /* 0 = front view, 1 = inside the lens       */
+      focus: 0,               /* focus ring rotation                       */
+      iris: 1,                /* 1 = open, 0 = closed                      */
+      flare: 0                /* lens glint                                */
     };
     var has3D = !!window.THREE;
+    var renderer = null;
+    if (has3D) {
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+      } catch (e) { has3D = false; }
+    }
 
     if (has3D) {
-      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !isMobile(), alpha: false });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile() ? 1.5 : 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setClearColor(0x000000, 1);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.95;
+      renderer.physicallyCorrectLights = false;
 
       var scene = new THREE.Scene();
-      var cam = new THREE.PerspectiveCamera(35, 1, 0.02, 60);
+      scene.fog = new THREE.Fog(0x000000, 12, 30);
+      var envTex = makeStudioEnv(renderer);
+      scene.environment = envTex;
+
+      var cam = new THREE.PerspectiveCamera(35, 1, 0.02, 80);
       var rig = buildCinemaCamera();
       scene.add(rig.group);
 
+      /* lights */
       var ambient = new THREE.AmbientLight(0xffffff, 0);
-      var key = new THREE.DirectionalLight(0xffffff, 0);
-      key.position.set(4, 5, 6);
-      var rimRed = new THREE.DirectionalLight(0xC8102E, 0);
-      rimRed.position.set(-5, 2, -4);
+      var key = new THREE.SpotLight(0xffffff, 0, 30, 0.55, 0.85, 1.2);
+      key.position.set(2.5, 9, 4);
+      key.target.position.set(0, -0.3, 0.5);
+      var sweepLight = new THREE.PointLight(0xffffff, 0, 9, 1.6);
+      var rimRed = new THREE.DirectionalLight(0xff1a3a, 0);
+      rimRed.position.set(-6, 2.5, -5);
       var rimWhite = new THREE.DirectionalLight(0xffffff, 0);
-      rimWhite.position.set(5, 1.5, -5);
-      var under = new THREE.PointLight(0xC8102E, 0, 6);
-      under.position.set(0, -2.2, 2.2);
-      scene.add(ambient, key, rimRed, rimWhite, under);
+      rimWhite.position.set(6, 2, -5);
+      var under = new THREE.PointLight(0xC8102E, 0, 7, 2);
+      under.position.set(0, rig.floorY + 0.4, 3);
+      rimRed.color.convertSRGBToLinear(); under.color.convertSRGBToLinear();
+      scene.add(ambient, key, key.target, sweepLight, rimRed, rimWhite, under);
 
-      /* dust floating in the key light */
-      var DUST = isMobile() ? 120 : 360;
+      /* fading reflective floor + soft contact shadow */
+      var floorAlpha = makeRadial([[0, '#fff'], [0.3, '#888'], [0.75, '#111'], [1, '#000']]);
+      floorAlpha.encoding = THREE.LinearEncoding;
+      var floorMat = new THREE.MeshPhysicalMaterial({
+        color: 0x18181a, metalness: .4, roughness: .32, clearcoat: .6, clearcoatRoughness: .3,
+        transparent: true, alphaMap: floorAlpha, depthWrite: false
+      });
+      floorMat.color.convertSRGBToLinear();
+      rig.mats.push(floorMat);
+      var floor = new THREE.Mesh(new THREE.PlaneGeometry(13, 13), floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.set(0, rig.floorY, 0.2);
+      scene.add(floor);
+
+      var shadowTex = makeRadial([[0, 'rgba(0,0,0,.95)'], [0.5, 'rgba(0,0,0,.55)'], [1, 'rgba(0,0,0,0)']]);
+      var shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 6.4),
+        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0 }));
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.set(0, rig.floorY + 0.004, -0.2);
+      scene.add(shadow);
+
+      /* light beam from above */
+      var beamTex = canvasTex(4, 256, function (x, w, h) {
+        var g = x.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.6, 'rgba(255,255,255,.25)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        x.fillStyle = g; x.fillRect(0, 0, w, h);
+      });
+      var beamMat = new THREE.MeshBasicMaterial({
+        map: beamTex, transparent: true, opacity: 0, side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+      });
+      var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 3.4, 10, 48, 1, true), beamMat);
+      beam.position.set(0.8, rig.floorY + 5, 0.4);
+      beam.rotation.z = -0.12;
+      scene.add(beam);
+
+      /* dust in the beam: soft round motes */
+      var DUST = isMobile() ? 160 : 420;
       var dp = new Float32Array(DUST * 3);
       for (var d = 0; d < DUST; d++) {
-        dp[d * 3] = (Math.random() - .5) * 12;
-        dp[d * 3 + 1] = (Math.random() - .5) * 7;
+        dp[d * 3] = (Math.random() - .5) * 10;
+        dp[d * 3 + 1] = rig.floorY + Math.random() * 6;
         dp[d * 3 + 2] = (Math.random() - .5) * 10;
       }
       var dustGeo = new THREE.BufferGeometry();
       dustGeo.setAttribute('position', new THREE.BufferAttribute(dp, 3));
-      var dustMat = new THREE.PointsMaterial({ color: 0xffffff, size: .018, transparent: true, opacity: 0, depthWrite: false });
+      var dustMat = new THREE.PointsMaterial({
+        map: makeRadial([[0, 'rgba(255,255,255,1)'], [0.4, 'rgba(255,255,255,.35)'], [1, 'rgba(255,255,255,0)']]),
+        size: .05, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending
+      });
       var dust = new THREE.Points(dustGeo, dustMat);
       scene.add(dust);
 
-      /* framing adapts to screen shape so the camera always fits */
-      var framing = {};
+      /* lens glint: a soft flare + an anamorphic streak */
+      var flareMat = new THREE.SpriteMaterial({
+        map: makeRadial([[0, 'rgba(255,255,255,1)'], [0.15, 'rgba(255,220,225,.6)'], [0.45, 'rgba(200,16,46,.18)'], [1, 'rgba(0,0,0,0)']]),
+        blending: THREE.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false, depthTest: false, toneMapped: false
+      });
+      var streakMat = flareMat.clone();
+      streakMat.map = makeRadial([[0, 'rgba(255,255,255,1)'], [0.3, 'rgba(255,60,90,.4)'], [1, 'rgba(0,0,0,0)']]);
+      var flareSprite = new THREE.Sprite(flareMat);
+      var streak = new THREE.Sprite(streakMat);
+      var glintPos = new THREE.Vector3(-0.22, rig.glassY + 0.24, rig.glassZ + 0.05);
+      flareSprite.position.copy(glintPos);
+      streak.position.copy(glintPos);
+      scene.add(flareSprite, streak);
+
+      /* the shot: a spline for the camera position and one for its aim.
+         Points are scaled away from the subject on tall screens. */
+      var G = new THREE.Vector3(0, rig.glassY, rig.glassZ);
+      var BASE_POS = [
+        new THREE.Vector3(2.0, 0.1, 3.9),              /* macro on the lens   */
+        new THREE.Vector3(3.3, 0.7, 0.9),             /* slide along the body*/
+        new THREE.Vector3(5.4, 1.9, 5.4),              /* hero 3/4, high      */
+        new THREE.Vector3(0, rig.glassY + 0.12, 7.4)   /* square to the lens  */
+      ];
+      var BASE_AIM = [
+        new THREE.Vector3(0.05, rig.glassY, 2.05),
+        new THREE.Vector3(0, -0.1, 0.8),
+        new THREE.Vector3(0, -0.05, 0.4),
+        G.clone()
+      ];
+      var posCurve, aimCurve, frontPos = new THREE.Vector3();
+      var insidePos = new THREE.Vector3(0, rig.glassY, rig.glassZ + 0.42);
+      var baseFov = 35;
+
       function fit() {
         var w = window.innerWidth, h = window.innerHeight, aspect = w / h;
         cam.aspect = aspect;
-        cam.fov = aspect < 1 ? 52 : 35;
-        cam.updateProjectionMatrix();
+        baseFov = aspect < 1 ? 50 : 35;
         renderer.setSize(w, h);
-        framing.wide = aspect < 1 ? 17 : 11;
-        framing.mid = aspect < 1 ? 13 : 7.8;
-        framing.lens = rig.glassZ + 0.42;           /* glass fills the frame */
+        var near = aspect < 1 ? 1.25 : 1, far = aspect < 1 ? 1.6 : 1;
+        var pts = BASE_POS.map(function (p, i) {
+          var k = i < 2 ? near : far;
+          return BASE_AIM[i].clone().add(p.clone().sub(BASE_AIM[i]).multiplyScalar(k));
+        });
+        posCurve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+        aimCurve = new THREE.CatmullRomCurve3(BASE_AIM, false, 'centripetal');
+        frontPos.copy(pts[3]);
       }
       fit();
       window.addEventListener('resize', fit);
 
-      var target = new THREE.Vector3();
-      var bodyLook = new THREE.Vector3(0, 0.05, 0);
-      var glassLook = new THREE.Vector3(0, rig.glassY, rig.glassZ);
+      var aim = new THREE.Vector3(), pos = new THREE.Vector3();
       var running = true;
       var t0 = performance.now();
 
       var render = function () {
         if (!running) return;
         var t = (performance.now() - t0) / 1000;
+        var L = S.light;
+        var bell = Math.sin(Math.PI * Math.min(1, Math.max(0, S.sweep)));
 
-        /* lights */
-        ambient.intensity = 0.08 * S.light;
-        key.intensity = 1.15 * S.light;
-        rimRed.intensity = 2.4 * S.light;
-        rimWhite.intensity = 0.7 * S.light;
-        under.intensity = 0.4 * S.light;
-        dustMat.opacity = 0.5 * S.light;
+        /* lights + reflections */
+        ambient.intensity = 0.06 * L;
+        key.intensity = 1.7 * L;
+        sweepLight.intensity = 3.8 * bell;
+        sweepLight.position.set(lerp(-3.2, 4.2, S.sweep), 1.3, lerp(4.2, 1.2, S.sweep));
+        rimRed.intensity = 2.6 * L;
+        rimWhite.intensity = 1.1 * L;
+        under.intensity = 0.35 * L;
+        for (var i = 0; i < rig.mats.length; i++) rig.mats[i].envMapIntensity = 0.08 + 0.55 * L + 0.4 * bell;
+        beamMat.opacity = 0.03 * L;
+        shadow.material.opacity = L;
+        dustMat.opacity = 0.65 * L;
+        flareMat.opacity = S.flare;
+        streakMat.opacity = S.flare * 0.85;
+        flareSprite.scale.setScalar(0.4 + 1.6 * S.flare);
+        streak.scale.set(0.5 + 6.5 * S.flare, 0.06 + 0.05 * S.flare, 1);
 
-        /* camera body pose + a little hand-held breathing */
-        rig.group.rotation.y = S.rotY + Math.sin(t * 0.6) * 0.015 * (1 - S.look);
-        rig.group.rotation.x = S.rotX + Math.sin(t * 0.8) * 0.01 * (1 - S.look);
+        /* parts */
         rig.focusRing.rotation.y = S.focus;
         rig.irisRing.rotation.y = -S.iris * 0.6;
-        rig.tally.visible = S.light > 0.2 && (Math.floor(t * 1.6) % 2 === 0);
-        rig.screen.material.color.setHex(S.light > 0.5 ? 0x2a0509 : 0x0a0203);
+        rig.tally.visible = L > 0.2 && (Math.floor(t * 1.6) % 2 === 0);
 
-        /* dolly: wide -> mid -> inside the lens */
-        var z = S.dolly <= 1
-          ? lerp(framing.wide, framing.mid, S.dolly)
-          : lerp(framing.mid, framing.lens, S.dolly - 1);
-        cam.position.set(
-          Math.sin(t * 0.35) * 0.12 * (1 - S.look),
-          lerp(0.55, rig.glassY, S.look),
-          z
-        );
-        target.copy(bodyLook).lerp(glassLook, S.look);
-        cam.lookAt(target);
+        /* camera: along the spline, then the dolly-zoom push */
+        var p = Math.min(1, Math.max(0, S.path));
+        posCurve.getPoint(p, pos);
+        aimCurve.getPoint(p, aim);
+        if (S.push > 0) {
+          pos.lerpVectors(frontPos, insidePos, S.push);
+          aim.copy(G);
+        }
+        var hand = 1 - S.push;
+        pos.x += Math.sin(t * 0.7) * 0.035 * hand;
+        pos.y += Math.sin(t * 0.9 + 1) * 0.025 * hand;
+        cam.position.copy(pos);
+        cam.lookAt(aim);
+        cam.fov = baseFov + 22 * S.push * S.push;
+        cam.updateProjectionMatrix();
 
-        dust.rotation.y = t * 0.02;
-        rig.glass.draw(S.iris, t * 0.25 + S.rotY);
+        dust.rotation.y = t * 0.025;
+        rig.glass.draw(S.iris, t * 0.2 + p * 2);
         renderer.render(scene, cam);
       };
       onFrame(render);
@@ -442,12 +659,14 @@
           if (o.geometry) o.geometry.dispose();
           if (o.material) {
             if (o.material.map) o.material.map.dispose();
+            if (o.material.alphaMap) o.material.alphaMap.dispose();
             o.material.dispose();
           }
         });
+        envTex.dispose();
         renderer.dispose();
       };
-    } else {
+    } else if (canvas) {
       canvas.style.display = 'none';
     }
 
@@ -458,56 +677,62 @@
 
     var tl = gsap.timeline({ onComplete: revealSite });
     window.__introTimeline = tl;   /* handy for tweaking timing in DevTools */
-    var C = has3D ? 0 : -3.4;   /* without WebGL, jump straight to the click */
+    var K = has3D ? 5.3 : 1.06;    /* the CLICK; without WebGL it comes at once */
 
-    /* (a) tiny camera details wake up on black */
-    tl.to('.ihud, .focus-mark, .intro__skip', {
-      opacity: 1, duration: .9, stagger: .07, ease: 'power2.out'
-    }, 0.2);
+    /* (a) letterbox bars + tiny camera details wake up on black */
+    tl.to(bars, { scaleY: 1, duration: 1.1, ease: 'power3.inOut' }, 0)
+      .to('.ihud, .focus-mark, .intro__skip', {
+        opacity: 1, duration: .9, stagger: .07, ease: 'power2.out'
+      }, 0.3);
 
     if (has3D) {
-      /* (b) the camera emerges from darkness and turns toward us */
-      tl.to(S, { light: 1, duration: 2.0, ease: 'power2.out' }, 0.4)
-        .to(S, { rotY: -0.5, rotX: 0.08, dolly: 1, duration: 3.1, ease: 'power2.inOut' }, 0.4)
+      /* (b) macro: a light sweeps across the lens in the dark */
+      tl.to(S, { light: 1, duration: 2.8, ease: 'power2.inOut' }, 0.2)
+        .to(S, { sweep: 1, duration: 2.6, ease: 'sine.inOut' }, 0.15)
+        .to(S, { path: 1 / 3, duration: 2.2, ease: 'sine.inOut' }, 0.1)
 
-        /* (c) focus pull: ring turns, iris stops down and back */
-        .to(S, { focus: 2.4, duration: 1.6, ease: 'power2.inOut' }, 1.7)
-        .to('.focus-mark', { scale: .7, duration: 1.2, ease: 'power2.inOut' }, 1.7)
-        .to('.ihud__bar', { width: 26, duration: .6, ease: 'power2.in' }, 1.9)
-        .to('.ihud__bar', { width: 70, duration: .8, ease: 'power2.out' }, 2.5)
-        .to(S, { iris: .5, duration: .7, ease: 'power2.inOut' }, 2.1)
-        .to(S, { iris: .85, duration: .6, ease: 'power2.inOut' }, 2.9)
+        /* (c) orbit out to the hero 3/4 while focus is pulled */
+        .to(S, { path: 2 / 3, duration: 1.7, ease: 'power2.inOut' }, 2.25)
+        .to(S, { focus: 2.4, duration: 1.7, ease: 'power2.inOut' }, 2.3)
+        .to('.focus-mark', { scale: .7, duration: 1.2, ease: 'power2.inOut' }, 2.3)
+        .to('.ihud__bar', { width: 26, duration: .6, ease: 'power2.in' }, 2.5)
+        .to('.ihud__bar', { width: 70, duration: .8, ease: 'power2.out' }, 3.1)
+        .to(S, { iris: .45, duration: .7, ease: 'power2.inOut' }, 2.8)
+        .to(S, { iris: .85, duration: .6, ease: 'power2.inOut' }, 3.5)
 
-        /* (d) push into the lens */
-        .to('.ihud, .focus-mark, .intro__skip', { opacity: 0, duration: .4 }, 3.5)
-        .to(S, { rotY: 0, rotX: 0, look: 1, dolly: 1.35, duration: .55, ease: 'power2.inOut' }, 3.5)
-        .to(S, { dolly: 2, duration: .42, ease: 'power3.in' }, 4.05)
+        /* (d) swing round square to the lens: it glints at us */
+        .to(S, { path: 1, duration: .85, ease: 'power2.inOut' }, 3.85)
+        .to(S, { flare: 1, duration: .22, ease: 'power2.out' }, 4.5)
+        .to(S, { flare: 0, duration: .5, ease: 'power2.in' }, 4.72)
 
-        /* (e) iris snaps shut inside the lens */
-        .to(S, { iris: 0, duration: .16, ease: 'power4.in' }, 4.42);
+        /* (e) dolly-zoom push into the glass, iris snaps shut */
+        .to('.ihud, .focus-mark, .intro__skip', { opacity: 0, duration: .35 }, 4.6)
+        .to(S, { push: 1, duration: .62, ease: 'power3.in' }, 4.68)
+        .to(S, { iris: 0, duration: .14, ease: 'power4.in' }, K - 0.1);
     }
 
     /* (f) CLICK — shutter blades close over the frame */
-    tl.to(blades, { y: 0, duration: .12, ease: 'power4.in' }, 4.46 + C)
-      .to(bladeGroup, { rotation: 18, duration: .12, ease: 'power4.in', transformOrigin: '50% 50%' }, 4.46 + C)
+    tl.to(blades, { y: 0, duration: .12, ease: 'power4.in' }, K)
+      .to(bladeGroup, { rotation: 18, duration: .12, ease: 'power4.in', transformOrigin: '50% 50%' }, K)
 
       /* (g) FLASH */
-      .to(flash, { opacity: 1, duration: .05, ease: 'none' }, 4.6 + C)
-      .set(canvas, { opacity: 0 }, 4.66 + C)
-      .set(bladeGroup, { rotation: 0 }, 4.66 + C)
-      .to(flash, { opacity: 0, duration: .8, ease: 'power2.out' }, 4.7 + C)
-      .to(blades, { y: -1500, duration: 1.0, ease: 'power3.out' }, 4.7 + C)
+      .to(flash, { opacity: 1, duration: .05, ease: 'none' }, K + .14)
+      .set(canvas, { opacity: 0 }, K + .2)
+      .set(bars, { scaleY: 0 }, K + .2)
+      .set(bladeGroup, { rotation: 0 }, K + .2)
+      .to(flash, { opacity: 0, duration: .8, ease: 'power2.out' }, K + .24)
+      .to(blades, { y: -1500, duration: 1.0, ease: 'power3.out' }, K + .24)
 
       /* (h) movie title card resolves, line by line */
       .to(lines, {
         opacity: 1, y: 0, filter: 'blur(0px)',
         duration: 1.1, stagger: .18, ease: 'power3.out'
-      }, 4.95 + C)
-      .to('.intro__skip', { opacity: 1, duration: .4 }, 5.2 + C)
+      }, K + .49)
+      .to('.intro__skip', { opacity: 1, duration: .4 }, K + .74)
 
       /* (i) hold, then out to the site */
-      .to(lines, { opacity: 0, y: -10, filter: 'blur(8px)', duration: .6, stagger: .05, ease: 'power2.in' }, 8.4 + C)
-      .to(intro, { opacity: 0, duration: .7, ease: 'power2.inOut' }, 8.9 + C);
+      .to(lines, { opacity: 0, y: -10, filter: 'blur(8px)', duration: .6, stagger: .05, ease: 'power2.in' }, K + 3.94)
+      .to(intro, { opacity: 0, duration: .7, ease: 'power2.inOut' }, K + 4.44);
 
     skip.addEventListener('click', function () {
       tl.kill();
