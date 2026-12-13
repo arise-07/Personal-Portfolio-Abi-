@@ -11,10 +11,11 @@
    4.  initNav()      sticky nav + fullscreen mobile menu
    5.  initScene()    Three.js ambient camera environment
    6.  initHero()     portrait parallax / depth-of-field
-   7.  initCareer()   horizontal film-reel timeline (GSAP ScrollTrigger)
-   8.  initGallery()  floating collage parallax + 3D tilt
+   8.  initGallery()  aperture reveal, drifting columns, viewfinder hover
    9.  initViewer()   fullscreen cinematic image viewer
-   10. initHud()      running timecode + misc reveals
+   10. initHud()      running timecode + reveal-on-scroll
+   11. initAbout()    experience counter + philosophy image push-in
+   12. initContact()  faded portrait background, line reveals, links, IST clock
    ============================================================ */
 
 (function () {
@@ -314,17 +315,18 @@
       if (done) return;
       done = true;
       document.body.classList.remove('is-loading');
-      intro.style.display = 'none';
+      if (intro) intro.style.display = 'none';
       if (stopScene) stopScene();
-      gsap.to(['#nav', '.hud-rec'], { opacity: 1, duration: 1.2, stagger: .1, ease: 'power2.out' });
-      gsap.to('.scene', { opacity: .9, duration: 1.6, ease: 'power2.out' });
+      gsap.to($$('#nav, .hud-rec'), { opacity: 1, duration: 1.2, stagger: .1, ease: 'power2.out' });
+      gsap.to($$('.scene'), { opacity: .9, duration: 1.6, ease: 'power2.out' });
       gsap.to('[data-reveal]', { opacity: 1, y: 0, duration: 1.1, stagger: .09, ease: 'power3.out' });
       ScrollTrigger.refresh();
     }
 
     var stopScene = null;
 
-    if (REDUCED) { revealSite(); return; }
+    /* pages without the opening sequence reveal at once */
+    if (REDUCED || !intro) { revealSite(); return; }
 
     /* ---- 3D camera stage ---- */
     var S = {                 /* every animated 3D value lives here  */
@@ -557,6 +559,7 @@
      pointer nudges it sideways. Counts drop hard on small screens. */
   function initScene() {
     var canvas = $('#scene');
+    if (!canvas) return;
     if (REDUCED || !window.THREE) { canvas.style.display = 'none'; return; }
 
     var small = isMobile();
@@ -681,126 +684,99 @@
     });
   }
 
-  /* ---------- 7. CAREER TIMELINE ---------- */
-  function initCareer() {
-    var section = $('#career');
-    var track = $('#careerTrack');
-    var bar = $('#careerBar');
-    var yearOut = $('#careerYear');
-    var miles = $$('.mile', track);
-    if (!section || !miles.length) return;
+  /* ---------- 8. GALLERY ----------
+     (a) aperture reveal: each photo opens from a small iris as it enters
+     (b) drifting columns: the middle column travels against the outer two
+     (c) scroll-speed lean: columns skew slightly with scroll velocity
+     (d) ribbon: outlined words slide sideways with the scroll
+     (e) viewfinder: focus square follows the pointer, frame tilts in 3D  */
+  function initGallery() {
+    var grid = $('#galleryGrid');
+    if (!grid) return;
+    var shots = $$('.shot', grid);
+    var cols = $$('.gallery__col', grid);
 
-    function setActive(index) {
-      miles.forEach(function (m, i) { m.classList.toggle('is-active', i === index); });
-      var y = miles[index].querySelector('.mile__year');
-      if (y) yearOut.textContent = y.textContent;
-    }
-    setActive(0);
+    if (REDUCED) return;
 
-    /* Mobile / reduced motion: plain vertical reveal, no pinning. */
-    if (REDUCED || isMobile()) {
-      bar.style.width = '100%';
-      miles.forEach(function (m) { m.classList.add('is-active'); });
-      return;
+    /* (a) aperture reveal (all screen sizes) */
+    shots.forEach(function (shot) {
+      var frame = shot.querySelector('.frame');
+      var img = shot.querySelector('img');
+      gsap.timeline({ scrollTrigger: { trigger: shot, start: 'top 92%', once: true } })
+        .fromTo(frame,
+          { clipPath: 'circle(6% at 50% 50%)' },
+          { clipPath: 'circle(75% at 50% 50%)', duration: 1.35, ease: 'power3.inOut' })
+        .fromTo(img, { scale: 1.35, rotation: -4 }, { scale: 1, rotation: 0, duration: 1.6, ease: 'power3.out' }, 0);
+    });
+
+    /* (d) ribbon */
+    var ribbon = $('.ribbon__track');
+    if (ribbon) {
+      gsap.fromTo(ribbon, { xPercent: 0 }, {
+        xPercent: -35, ease: 'none',
+        scrollTrigger: { trigger: '.gallery', start: 'top bottom', end: 'bottom top', scrub: .6 }
+      });
     }
 
     var mm = gsap.matchMedia();
-
     mm.add('(min-width: 821px)', function () {
-      var distance = function () {
-        return Math.max(0, track.scrollWidth - window.innerWidth + 120);
-      };
-
-      var tween = gsap.to(track, {
-        x: function () { return -distance(); },
-        ease: 'none',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: function () { return '+=' + (distance() + window.innerHeight * 0.6); },
-          pin: true,
-          scrub: 0.8,
-          invalidateOnRefresh: true,
-          onUpdate: function (self) {
-            bar.style.width = (self.progress * 100).toFixed(2) + '%';
-            var idx = Math.min(miles.length - 1, Math.round(self.progress * (miles.length - 1)));
-            setActive(idx);
-          }
-        }
+      /* (b) drifting columns */
+      var drift = [-60, 140, -100];
+      cols.forEach(function (col, i) {
+        gsap.fromTo(col, { y: 0 }, {
+          y: drift[i] || 0, ease: 'none',
+          scrollTrigger: { trigger: grid, start: 'top bottom', end: 'bottom top', scrub: true }
+        });
       });
 
-      /* each milestone lifts forward in 3D as it becomes the active frame */
-      miles.forEach(function (m) {
-        gsap.fromTo(m,
-          { z: -180, rotationY: 8 },
-          {
-            z: 0, rotationY: 0, ease: 'none',
-            scrollTrigger: {
-              trigger: m,
-              containerAnimation: tween,
-              start: 'left right',
-              end: 'center center',
-              scrub: true
-            }
-          });
+      /* (c) scroll-speed lean */
+      var skewTo = cols.map(function (col) {
+        return gsap.quickTo(col, 'skewY', { duration: .5, ease: 'power3.out' });
       });
-
-      return function () { tween.scrollTrigger && tween.scrollTrigger.kill(); };
-    });
-  }
-
-  /* ---------- 8. FLOATING GALLERY ---------- */
-  function initGallery() {
-    var stage = $('#galleryStage');
-    var shots = $$('.shot', stage);
-    var words = $$('.word', stage);
-    if (!stage) return;
-
-    if (REDUCED || isMobile()) return;
-
-    /* (a) vertical parallax — each shot travels at its own speed  */
-    shots.concat(words).forEach(function (el) {
-      var speed = parseFloat(el.getAttribute('data-speed') || '0.16');
-      gsap.fromTo(el,
-        { y: 0 },
-        {
-          y: function () { return -window.innerHeight * speed * 3.2; },
-          ease: 'none',
-          scrollTrigger: {
-            trigger: stage,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
-            invalidateOnRefresh: true
-          }
-        });
+      ScrollTrigger.create({
+        trigger: grid, start: 'top bottom', end: 'bottom top',
+        onUpdate: function (self) {
+          var v = gsap.utils.clamp(-4, 4, self.getVelocity() / -400);
+          skewTo.forEach(function (fn, i) { fn(i === 1 ? -v : v); });
+        },
+        onLeave: function () { skewTo.forEach(function (fn) { fn(0); }); },
+        onLeaveBack: function () { skewTo.forEach(function (fn) { fn(0); }); }
+      });
+      var settle;
+      window.addEventListener('scroll', function () {
+        clearTimeout(settle);
+        settle = setTimeout(function () { skewTo.forEach(function (fn) { fn(0); }); }, 120);
+      }, { passive: true });
     });
 
-    /* (b) shots come into focus as they cross the middle of the screen */
-    shots.forEach(function (shot) {
-      gsap.fromTo(shot,
-        { opacity: .35, scale: .94 },
-        {
-          opacity: 1, scale: 1, duration: 1.1, ease: 'power2.out',
-          scrollTrigger: { trigger: shot, start: 'top 88%', once: true }
-        });
-    });
-
-    /* (c) 3D tilt + depth driven by the pointer */
+    /* (e) viewfinder: focus square follows pointer, gentle 3D tilt */
     if (FINE_POINTER) {
-      onFrame(function () {
-        for (var i = 0; i < shots.length; i++) {
-          var depth = parseFloat(shots[i].getAttribute('data-depth') || '0');
-          gsap.set(shots[i], {
-            x: pointer.x * depth,
-            rotationY: pointer.x * (depth > 0 ? 3.5 : -3.5),
-            rotationX: -pointer.y * 2,
-            transformPerspective: 1400
-          });
-        }
-        for (var w = 0; w < words.length; w++) {
-          gsap.set(words[w], { x: pointer.x * -34 });
-        }
+      shots.forEach(function (shot) {
+        var frame = shot.querySelector('.frame');
+        var img = shot.querySelector('img');
+        var focus = shot.querySelector('.vf__focus');
+        var fx = gsap.quickTo(focus, 'x', { duration: .45, ease: 'power3.out' });
+        var fy = gsap.quickTo(focus, 'y', { duration: .45, ease: 'power3.out' });
+        var rx = gsap.quickTo(shot, 'rotationX', { duration: .6, ease: 'power3.out' });
+        var ry = gsap.quickTo(shot, 'rotationY', { duration: .6, ease: 'power3.out' });
+        gsap.set(shot, { transformPerspective: 1000 });
+
+        shot.addEventListener('mousemove', function (e) {
+          var r = frame.getBoundingClientRect();
+          var px = (e.clientX - r.left) / r.width - .5;
+          var py = (e.clientY - r.top) / r.height - .5;
+          fx(px * r.width * .8);
+          fy(py * r.height * .8);
+          ry(px * 8);
+          rx(-py * 6);
+        });
+        shot.addEventListener('mouseenter', function () {
+          gsap.to(img, { scale: 1.06, duration: .8, ease: 'power3.out', overwrite: 'auto' });
+        });
+        shot.addEventListener('mouseleave', function () {
+          fx(0); fy(0); rx(0); ry(0);
+          gsap.to(img, { scale: 1, duration: .8, ease: 'power3.out', overwrite: 'auto' });
+        });
       });
     }
   }
@@ -812,7 +788,9 @@
     var titleOut = $('#viewerTitle');
     var metaOut = $('#viewerMeta');
     var countOut = $('#viewerCount');
-    var shots = $$('.shot');
+    var shots = $$('.shot').sort(function (a, b) {
+      return parseInt(a.style.getPropertyValue('--o'), 10) - parseInt(b.style.getPropertyValue('--o'), 10);
+    });
     var index = 0;
 
     if (!viewer || !shots.length) return;
@@ -901,40 +879,92 @@
 
     if (REDUCED) return;
 
-    /* one controlled reveal per section — not everything, everywhere */
-    [
-      '.gallery__title', '.craft__copy', '.brand__type span',
-      '.brand__copy > *', '.contact__list div'
-    ].forEach(function (sel) {
-      var els = $$(sel);
-      if (!els.length) return;
-      gsap.from(els, {
-        y: 34, opacity: 0, duration: 1, stagger: .08, ease: 'power3.out',
-        scrollTrigger: { trigger: els[0].closest('section'), start: 'top 72%', once: true }
+    /* one controlled reveal per element as it scrolls into view */
+    $$('.gallery__title, [data-fade]').forEach(function (el) {
+      gsap.from(el, {
+        y: 36, opacity: 0, duration: 1.1, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 88%', once: true }
       });
     });
+  }
 
-    /* camera HUD labels tick on one after another */
-    gsap.to('.hud-tag', {
-      opacity: 1, duration: .5, stagger: .12, ease: 'power2.out',
-      scrollTrigger: { trigger: '.craft', start: 'top 65%', once: true }
+  /* ---------- 11. ABOUT: "20+" COUNTER + PHILOSOPHY PUSH-IN ---------- */
+  function initAbout() {
+    if (REDUCED) return;
+
+    var count = $('[data-count]');
+    if (count) {
+      var target = parseInt(count.getAttribute('data-count'), 10) || 0;
+      var state = { v: 0 };
+      count.textContent = '0';
+      gsap.timeline({
+        scrollTrigger: { trigger: '.ab-years', start: 'top 70%', once: true }
+      })
+        .to(state, {
+          v: target, duration: 1.8, ease: 'power2.out',
+          onUpdate: function () { count.textContent = Math.round(state.v); }
+        })
+        .from('.ab-years__unit', { x: 40, opacity: 0, duration: 1, ease: 'power3.out' }, 0.2)
+        .from('.ab-years__sub', { x: 40, opacity: 0, duration: 1, ease: 'power3.out' }, 0.35)
+        .from('.ab-years__rule', { scaleX: 0, duration: 1.6, ease: 'power3.inOut' }, 0.2);
+    }
+
+    if ($('.ab-philo')) {
+      gsap.fromTo('.ab-philo__frame img', { scale: 1.14 }, {
+        scale: 1, ease: 'none',
+        scrollTrigger: { trigger: '.ab-philo', start: 'top bottom', end: 'bottom top', scrub: true }
+      });
+    }
+  }
+
+  /* ---------- 12. CONTACT ----------
+     the faded portrait drifts behind the headline, the lines slide up
+     out of their masks, the links rise in, and the global REC/guides
+     overlay steps aside near the footer.                              */
+  function initContact() {
+    var section = $('#contact');
+    if (!section) return;
+
+    var cfg = $('.contact__config', section);
+    var ig = (cfg && cfg.getAttribute('data-instagram') || '').replace(/^@/, '').trim();
+    var igLink = $('[data-channel="instagram"]', section);
+    if (igLink && ig) igLink.href = 'https://www.instagram.com/' + encodeURIComponent(ig) + '/';
+
+    /* live Nagercoil time */
+    var clock = $('#istClock');
+    if (clock) {
+      var fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' });
+      var tickClock = function () { clock.textContent = fmt.format(new Date()); };
+      tickClock();
+      setInterval(tickClock, 15000);
+    }
+
+    /* hide the fixed REC timecode + corner guides over this section and the footer */
+    var setHud = function (off) { document.body.classList.toggle('hud-off', off); };
+    ScrollTrigger.create({
+      trigger: section, start: 'top 60%',
+      onEnter: function () { setHud(true); },
+      onLeaveBack: function () { setHud(false); },
+      onRefresh: function (self) { setHud(self.scroll() >= self.start); }
     });
 
-    /* Brand Partners headline slides in from opposite sides */
-    gsap.from('.brand__type span:first-child', {
-      x: -60, opacity: 0, duration: 1.2, ease: 'power3.out',
-      scrollTrigger: { trigger: '.brand', start: 'top 75%', once: true }
-    });
-    gsap.from('.brand__type span:last-child', {
-      x: 60, opacity: 0, duration: 1.2, ease: 'power3.out',
-      scrollTrigger: { trigger: '.brand', start: 'top 75%', once: true }
-    });
+    if (REDUCED) return;
 
-    /* final frame: slow push-in */
-    gsap.to('.frame--final img', {
-      scale: 1.12, ease: 'none',
-      scrollTrigger: { trigger: '.final', start: 'top bottom', end: 'bottom top', scrub: true }
-    });
+    /* background portrait: slow push-out and drift with the scroll */
+    var bg = $('.ct__bg img', section);
+    if (bg) {
+      gsap.fromTo(bg, { scale: 1.3, yPercent: -3 }, {
+        scale: 1.12, yPercent: 3, ease: 'none',
+        scrollTrigger: { trigger: section, start: 'top bottom', end: 'bottom top', scrub: true }
+      });
+    }
+
+    var tl = gsap.timeline({ scrollTrigger: { trigger: section, start: 'top 65%', once: true } });
+    tl.from('.ct__label', { opacity: 0, y: 14, duration: .7, ease: 'power2.out' }, 0)
+      .from('.ct__line > span', { yPercent: 110, duration: 1.2, stagger: .12, ease: 'power4.out' }, .05)
+      .from('.ct__text', { opacity: 0, y: 18, duration: .9, ease: 'power2.out' }, .45)
+      .from('.ct__links li', { opacity: 0, y: 40, duration: 1, stagger: .12, ease: 'power3.out' }, .6)
+      .from('.ct__side, .ct__meta', { opacity: 0, duration: .9 }, .9);
   }
 
   /* ---------- BOOT ---------- */
@@ -943,10 +973,11 @@
     initNav();
     initScene();
     initHero();
-    initCareer();
     initGallery();
     initViewer();
     initHud();
+    initAbout();
+    initContact();
     initIntro();          /* last: it reveals the page when finished */
 
     window.addEventListener('load', function () { ScrollTrigger.refresh(); });

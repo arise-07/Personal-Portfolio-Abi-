@@ -3,9 +3,37 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Ronald Abi — Founder, Brand Partners | Cinematographer</title>
-<meta name="description" content="Ronald Abi — cinematographer and founder of Brand Partners. We capture every precious moment." />
+<title>Ronald Abi — Photographer in Nagercoil | Founder, BrandPartners Studio</title>
+<meta name="description" content="Ronald Abi is a professional photographer in Nagercoil, Tamil Nadu, with over 20 years of experience in portrait, wedding and event photography, and the founder of BrandPartners Studio." />
 <meta name="theme-color" content="#000000" />
+
+<meta property="og:type" content="profile" />
+<meta property="og:title" content="About Ronald Abi — Photographer, Founder of BrandPartners Studio" />
+<meta property="og:description" content="Over two decades of capturing moments, emotions and stories through the lens." />
+<meta property="og:image" content="assets/hero.png" />
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Ronald Abi",
+  "jobTitle": "Professional Photographer",
+  "image": "assets/hero.png",
+  "knowsAbout": ["Portrait Photography", "Wedding Photography", "Event Photography"],
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Nagercoil",
+    "addressRegion": "Tamil Nadu",
+    "addressCountry": "IN"
+  },
+  "founder": {
+    "@type": "Organization",
+    "name": "BrandPartners Studio",
+    "url": "https://brandpartners.in",
+    "logo": "assets/brandpartners-logo.png"
+  }
+}
+</script>
 
 <!-- ============ FONTS ============ -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,6 +53,8 @@
 </head>
 
 <body class="is-loading">
+
+<a class="skip-link" href="#main">Skip to content</a>
 
 <!-- ============================================================
      0. GLOBAL CAMERA OVERLAYS (grain / vignette / frame guides)
@@ -74,7 +104,7 @@
          <img src="assets/logo.svg" alt="Brand Partners" class="title-card__logo" data-line> -->
     <p class="title-card__brand" data-line>BRAND PARTNERS</p>
     <h1 class="title-card__name" data-line>RONALD ABI</h1>
-    <p class="title-card__role" data-line>FOUNDER<span class="sep"></span>CINEMATOGRAPHER</p>
+    <p class="title-card__role" data-line>FOUNDER<span class="sep"></span>PHOTOGRAPHER</p>
     <p class="title-card__tag">
       <span data-line>We Capture</span>
       <span data-line>Every Precious</span>
@@ -108,16 +138,14 @@
      3. NAVIGATION
      ============================================================ -->
 <header class="nav" id="nav">
-  <a class="nav__logo" href="#home" data-cursor="link">
-    <!-- LOGO PLACEHOLDER — swap the <span> for:
-         <img src="assets/logo.svg" alt="Brand Partners" class="nav__logo-img"> -->
-    <span class="nav__logo-mark">BRAND<i>PARTNERS</i></span>
+  <a class="nav__logo" href="#home" data-cursor="link" aria-label="Ronald Abi — home">
+    <span class="nav__logo-mark">RONALD<i>ABI</i></span>
   </a>
 
   <nav class="nav__links" aria-label="Primary">
     <a href="#work" data-cursor="link">Work</a>
-    <a href="#career" data-cursor="link">Career</a>
     <a href="#about" data-cursor="link">About</a>
+    <a href="#studio" data-cursor="link">Studio</a>
     <a href="#contact" data-cursor="link">Contact</a>
   </nav>
 
@@ -129,11 +157,11 @@
 <div class="menu" id="menu" aria-hidden="true">
   <nav aria-label="Mobile">
     <a href="#work">Work</a>
-    <a href="#career">Career</a>
     <a href="#about">About</a>
+    <a href="#studio">Studio</a>
     <a href="#contact">Contact</a>
   </nav>
-  <p class="menu__foot">Brand Partners — Founder, Cinematographer</p>
+  <p class="menu__foot">Brand Partners — Founder, Photographer</p>
 </div>
 
 <main id="main">
@@ -148,9 +176,7 @@
       <span>Ronald</span>
       <span>Abi</span>
     </h2>
-    <p class="hero__role" data-reveal>Cinematographer</p>
-
-    <p class="hero__stat" data-reveal><b>20+</b><span>Years of<br>Experience</span></p>
+    <p class="hero__role" data-reveal>Photographer</p>
 
     <p class="hero__lede" data-reveal>
       <!-- EDITABLE — short intro line -->
@@ -161,8 +187,8 @@
   </div>
 
   <div class="hero__visual" id="heroVisual">
-    <div class="frame frame--hero" data-src="assets/hero.jpg">
-      <img src="assets/hero.png" alt="Portrait of Ronald Abi, cinematographer and founder of Brand Partners" onerror="window.__imgFail(this)" />
+    <div class="frame frame--hero" data-src="assets/hero.png">
+      <img src="assets/hero.png" alt="Portrait of Ronald Abi, photographer and founder of Brand Partners" onerror="window.__imgFail(this)" />
     </div>
     <span class="streak streak--1" aria-hidden="true"></span>
     <span class="streak streak--2" aria-hidden="true"></span>
@@ -175,229 +201,523 @@
 </section>
 
 <!-- ============================================================
-     5. CAREER — STAGE TIMELINE (no years, by request)
-        Add/remove <article class="mile"> blocks freely.
+     5. INTRODUCTION
      ============================================================ -->
-<section class="career" id="career">
-  <div class="career__pin">
-    <div class="career__head">
-      <h2 class="sec-title">Career</h2>
-      <p class="career__year" id="careerYear">The Beginning</p>
+<section class="ab-intro" id="about" aria-labelledby="ab-intro-title">
+  <div class="ab-intro__media" data-fade>
+    <!-- IMAGE: bride in magenta saree under reception lights (4:5) -->
+    <div class="frame ab-intro__frame" data-src="assets/about-intro.jpg">
+      <img src="assets/about-intro.jpg" width="1200" height="1500" loading="lazy" decoding="async"
+           alt="Bride in a magenta silk saree and gold jewellery under warm reception lights" onerror="window.__imgFail(this)" />
     </div>
+  </div>
 
-    <div class="career__progress" aria-hidden="true"><i id="careerBar"></i></div>
-
-    <div class="career__track" id="careerTrack">
-
-      <article class="mile">
-        <p class="mile__year">The Beginning</p>
-        <h3 class="mile__title">[EARLY CAREER]</h3>
-        <p class="mile__desc">[Short description — how the work began. Two lines max.]</p>
-        <div class="frame" data-src="assets/career-01.jpg">
-          <img src="assets/career-01.jpg" alt="The beginning of Ronald Abi's career" loading="lazy" onerror="window.__imgFail(this)" />
-        </div>
-      </article>
-
-      <article class="mile">
-        <p class="mile__year">Early Work</p>
-        <h3 class="mile__title">[CAREER MILESTONE]</h3>
-        <p class="mile__desc">[Short description of this stage.]</p>
-        <div class="frame" data-src="assets/career-02.jpg">
-          <img src="assets/career-02.jpg" alt="Early work" loading="lazy" onerror="window.__imgFail(this)" />
-        </div>
-      </article>
-
-      <article class="mile">
-        <p class="mile__year">Breakthrough</p>
-        <h3 class="mile__title">[IMPORTANT PRODUCTION]</h3>
-        <p class="mile__desc">[Short description — the production that changed things.]</p>
-        <div class="frame" data-src="assets/career-03.jpg">
-          <img src="assets/career-03.jpg" alt="Breakthrough production" loading="lazy" onerror="window.__imgFail(this)" />
-        </div>
-      </article>
-
-      <article class="mile">
-        <p class="mile__year">Brand Partners</p>
-        <h3 class="mile__title">Founding Brand Partners</h3>
-        <p class="mile__desc">[BRAND PARTNERS DESCRIPTION — why it was founded and what it does.]</p>
-        <div class="frame" data-src="assets/career-04.jpg">
-          <img src="assets/career-04.jpg" alt="Founding of Brand Partners" loading="lazy" onerror="window.__imgFail(this)" />
-        </div>
-      </article>
-
-      <article class="mile">
-        <p class="mile__year">Today</p>
-        <h3 class="mile__title">20+ Years Behind the Camera</h3>
-        <p class="mile__desc">[Where the work stands now — clients, scale, direction.]</p>
-        <div class="frame" data-src="assets/career-05.jpg">
-          <img src="assets/career-05.jpg" alt="Present day work" loading="lazy" onerror="window.__imgFail(this)" />
-        </div>
-      </article>
-
-    </div>
+  <div class="ab-intro__copy">
+    <p class="ab-label" data-fade>Introduction</p>
+    <h2 class="ab-h2" id="ab-intro-title" data-fade>More Than Just Photography.</h2>
+    <p class="ab-body" data-fade>
+      Ronald Abi is a professional photographer specializing in portrait, wedding and
+      event photography. Based in Nagercoil, he combines experience, creativity and a
+      refined visual perspective to capture meaningful moments.
+    </p>
+    <p class="ab-meta" data-fade>Portrait <span aria-hidden="true">·</span> Wedding <span aria-hidden="true">·</span> Event</p>
   </div>
 </section>
 
 <!-- ============================================================
-     6. FLOATING CINEMATIC GALLERY
+     6. EXPERIENCE HIGHLIGHT
      ============================================================ -->
-<section class="gallery" id="work">
-  <h2 class="sec-title gallery__title">Selected Frames</h2>
+<section class="ab-years" aria-label="Experience">
+  <h2 class="ab-years__title">
+    <span class="ab-years__num"><span class="ab-years__count" data-count="20">20</span>+</span>
+    <span class="ab-years__text">
+      <span class="ab-years__unit">Years</span>
+      <span class="ab-years__sub">Of Photographic Experience</span>
+    </span>
+  </h2>
+  <span class="ab-years__rule" aria-hidden="true"></span>
+</section>
 
-  <div class="gallery__stage" id="galleryStage">
+<!-- ============================================================
+     7. PHOTOGRAPHY EXPERTISE
+     ============================================================ -->
+<section class="ab-expertise" aria-labelledby="ab-exp-title">
+  <header class="ab-section-head">
+    <p class="ab-label" data-fade>Expertise</p>
+    <h2 class="ab-h2" id="ab-exp-title" data-fade>Photography Expertise</h2>
+  </header>
 
-    <span class="word word--1" aria-hidden="true">Cinematography</span>
-    <span class="word word--2" aria-hidden="true">On Set</span>
-    <span class="word word--3" aria-hidden="true">Light</span>
-    <span class="word word--4" aria-hidden="true">Frame</span>
-    <span class="word word--5" aria-hidden="true">Story</span>
-
-    <!-- data-speed = parallax multiplier | data-depth = 3D offset on mouse move -->
-    <figure class="shot shot--1" data-speed="0.10" data-depth="26" data-cursor="view"
-            data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Cinematography">
-      <div class="frame" data-src="assets/gallery-01.jpg">
-        <img src="assets/gallery-01.jpg" alt="[PROJECT NAME]" loading="lazy" onerror="window.__imgFail(this)" />
+  <div class="ab-work">
+    <figure class="ab-cat ab-cat--1" data-fade>
+      <div class="frame" data-src="assets/expertise-portrait.jpg">
+        <img src="assets/expertise-portrait.jpg" width="1224" height="1800" loading="lazy" decoding="async"
+             alt="Child portrait in a red tulle gown, a parent holding her hand" onerror="window.__imgFail(this)" />
       </div>
-      <figcaption><b>[PROJECT NAME]</b><i>[PROJECT YEAR] — Cinematography</i></figcaption>
+      <figcaption><span class="ab-cat__no">01</span><span class="ab-cat__title">Portrait Photography</span></figcaption>
     </figure>
 
-    <figure class="shot shot--2" data-speed="0.22" data-depth="-18" data-cursor="view"
-            data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Behind the scenes">
-      <div class="frame" data-src="assets/gallery-02.jpg">
-        <img src="assets/gallery-02.jpg" alt="[PROJECT NAME], behind the scenes" loading="lazy" onerror="window.__imgFail(this)" />
+    <figure class="ab-cat ab-cat--2" data-fade>
+      <div class="frame" data-src="assets/expertise-wedding.jpg">
+        <img src="assets/expertise-wedding.jpg" width="1109" height="1700" loading="lazy" decoding="async"
+             alt="Bride in gold jewellery during the wedding ceremony, flower petals falling" onerror="window.__imgFail(this)" />
       </div>
-      <figcaption><b>[PROJECT NAME]</b><i>[PROJECT YEAR] — Behind the scenes</i></figcaption>
+      <figcaption><span class="ab-cat__no">02</span><span class="ab-cat__title">Wedding Photography</span></figcaption>
     </figure>
 
-    <figure class="shot shot--3" data-speed="0.06" data-depth="40" data-cursor="view"
-            data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Production">
-      <div class="frame" data-src="assets/gallery-03.jpg">
-        <img src="assets/gallery-03.jpg" alt="[PROJECT NAME], production still" loading="lazy" onerror="window.__imgFail(this)" />
+    <figure class="ab-cat ab-cat--3" data-fade>
+      <div class="frame" data-src="assets/expertise-event.jpg">
+        <img src="assets/expertise-event.jpg" width="1800" height="1444" loading="lazy" decoding="async"
+             alt="Bride seated on a reception stage framed by a floral backdrop" onerror="window.__imgFail(this)" />
       </div>
-      <figcaption><b>[PROJECT NAME]</b><i>[PROJECT YEAR] — Production</i></figcaption>
+      <figcaption><span class="ab-cat__no">03</span><span class="ab-cat__title">Event Photography</span></figcaption>
     </figure>
-
-    <figure class="shot shot--4" data-speed="0.28" data-depth="-34" data-cursor="view"
-            data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="On set">
-      <div class="frame" data-src="assets/gallery-04.jpg">
-        <img src="assets/gallery-04.jpg" alt="[PROJECT NAME], on set" loading="lazy" onerror="window.__imgFail(this)" />
-      </div>
-      <figcaption><b>[PROJECT NAME]</b><i>[PROJECT YEAR] — On set</i></figcaption>
-    </figure>
-
-    <figure class="shot shot--5" data-speed="0.14" data-depth="18" data-cursor="view"
-            data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Camera">
-      <div class="frame" data-src="assets/gallery-05.jpg">
-        <img src="assets/gallery-05.jpg" alt="[PROJECT NAME], camera work" loading="lazy" onerror="window.__imgFail(this)" />
-      </div>
-      <figcaption><b>[PROJECT NAME]</b><i>[PROJECT YEAR] — Camera</i></figcaption>
-    </figure>
-
-    <figure class="shot shot--6" data-speed="0.20" data-depth="-24" data-cursor="view"
-            data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Light">
-      <div class="frame" data-src="assets/gallery-06.jpg">
-        <img src="assets/gallery-06.jpg" alt="[PROJECT NAME], lighting" loading="lazy" onerror="window.__imgFail(this)" />
-      </div>
-      <figcaption><b>[PROJECT NAME]</b><i>[PROJECT YEAR] — Light</i></figcaption>
-    </figure>
-
-    <figure class="shot shot--7" data-speed="0.08" data-depth="32" data-cursor="view"
-            data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Frame">
-      <div class="frame" data-src="assets/gallery-07.jpg">
-        <img src="assets/gallery-07.jpg" alt="[PROJECT NAME], framing" loading="lazy" onerror="window.__imgFail(this)" />
-      </div>
-      <figcaption><b>[PROJECT NAME]</b><i>[PROJECT YEAR] — Frame</i></figcaption>
-    </figure>
-
-    <figure class="shot shot--8" data-speed="0.24" data-depth="-14" data-cursor="view"
-            data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Story">
-      <div class="frame" data-src="assets/gallery-08.jpg">
-        <img src="assets/gallery-08.jpg" alt="[PROJECT NAME], story" loading="lazy" onerror="window.__imgFail(this)" />
-      </div>
-      <figcaption><b>[PROJECT NAME]</b><i>[PROJECT YEAR] — Story</i></figcaption>
-    </figure>
-
   </div>
 </section>
 
 <!-- ============================================================
-     7. CRAFT / CAMERA HUD
+     8. GALLERY — aperture reveal, drifting columns, viewfinder hover
      ============================================================ -->
-<section class="craft" id="about">
-  <div class="craft__stage" id="craftStage">
-    <div class="frame frame--camera" data-src="assets/camera.jpg">
-      <img src="assets/camera.jpg" alt="Cinema camera on set" loading="lazy" onerror="window.__imgFail(this)" />
-    </div>
-
-    <span class="hud-tag hud-tag--1"><i></i>Camera</span>
-    <span class="hud-tag hud-tag--2"><i></i>Light</span>
-    <span class="hud-tag hud-tag--3"><i></i>Lens</span>
-    <span class="hud-tag hud-tag--4"><i></i>Frame</span>
-    <span class="hud-tag hud-tag--5"><i></i>Movement</span>
-    <span class="hud-tag hud-tag--6"><i></i>Story</span>
-    <span class="craft__reticle" aria-hidden="true"></span>
+<section class="gallery" id="work" aria-labelledby="gallery-title">
+  <div class="gallery__head">
+    <h2 class="sec-title gallery__title" id="gallery-title">Selected Frames</h2>
+    <p class="gallery__count" aria-hidden="true"><span>22</span> frames</p>
   </div>
 
-  <div class="craft__copy">
-    <h2 class="sec-title">The craft</h2>
-    <p>[Short paragraph about his approach to cinematography — camera, light, movement. Editable.]</p>
-    <p>[Second line about the discipline behind the work.]</p>
-  </div>
-</section>
-
-<!-- ============================================================
-     8. BRAND PARTNERS
-     ============================================================ -->
-<section class="brand" id="brand">
-  <h2 class="brand__type"><span>Brand</span><span>Partners</span></h2>
-
-  <div class="brand__body">
-    <div class="frame frame--brand" data-src="assets/brand-partners.jpg">
-      <img src="assets/brand-partners.jpg" alt="Brand Partners at work" loading="lazy" onerror="window.__imgFail(this)" />
-    </div>
-
-    <div class="brand__copy">
-      <p class="brand__label">Founder</p>
-      <p class="brand__founder">Ronald Abi</p>
-      <p>[BRAND PARTNERS DESCRIPTION — what the studio does, who it serves, what it stands for.]</p>
-      <p class="brand__note">[Optional second paragraph — team, services, scale.]</p>
+  <!-- outlined ribbon that slides with the scroll -->
+  <div class="ribbon" aria-hidden="true">
+    <div class="ribbon__track">
+      <span>Portrait</span><i></i><span>Wedding</span><i></i><span>Baby Shower</span><i></i><span>Story</span><i></i><span>Light</span><i></i><span>Frame</span><i></i>
+      <span>Portrait</span><i></i><span>Wedding</span><i></i><span>Baby Shower</span><i></i><span>Story</span><i></i><span>Light</span><i></i><span>Frame</span><i></i>
     </div>
   </div>
+
+  <!-- three columns that drift at different speeds; on phones they
+       collapse into one list ordered by --o -->
+  <div class="gallery__grid" id="galleryGrid">
+      <div class="gallery__col gallery__col--1">
+        <figure class="shot" style="--o:22" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Baby Shower">
+          <div class="frame" data-src="assets/gallery-22.jpg">
+            <img src="assets/gallery-22.jpg" width="1281" height="1600" alt="Expecting couple under a clear umbrella in a shower of pink paper hearts" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 22 / 22 <em>Baby Shower</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Expecting couple under a clear umbrella in a shower of pink paper hearts</figcaption>
+        </figure>
+        <figure class="shot" style="--o:6" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Couple">
+          <div class="frame" data-src="assets/gallery-06.jpg">
+            <img src="assets/gallery-06.jpg" width="1800" height="1197" alt="Couple standing on old stone ruins under a cloudy sky" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 06 / 22 <em>Couple</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Couple standing on old stone ruins under a cloudy sky</figcaption>
+        </figure>
+        <figure class="shot" style="--o:9" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Bridal">
+          <div class="frame" data-src="assets/gallery-09.jpg">
+            <img src="assets/gallery-09.jpg" width="1600" height="1066" alt="Bride holding a white bouquet in soft backlight" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 09 / 22 <em>Bridal</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Bride holding a white bouquet in soft backlight</figcaption>
+        </figure>
+        <figure class="shot" style="--o:12" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Bridal">
+          <div class="frame" data-src="assets/gallery-12.jpg">
+            <img src="assets/gallery-12.jpg" width="1600" height="1189" alt="Bride in a silk saree and sunglasses posing on a red sports car" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 12 / 22 <em>Bridal</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Bride in a silk saree and sunglasses posing on a red sports car</figcaption>
+        </figure>
+        <figure class="shot" style="--o:10" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Couple">
+          <div class="frame" data-src="assets/gallery-10.jpg">
+            <img src="assets/gallery-10.jpg" width="1800" height="1071" alt="Couple standing in a brick doorway framed by leaves" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 10 / 22 <em>Couple</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Couple standing in a brick doorway framed by leaves</figcaption>
+        </figure>
+        <figure class="shot" style="--o:18" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Bridal">
+          <div class="frame" data-src="assets/gallery-18.jpg">
+            <img src="assets/gallery-18.jpg" width="1600" height="1066" alt="Bride in a pink saree framed by blossoms" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 18 / 22 <em>Bridal</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Bride in a pink saree framed by blossoms</figcaption>
+        </figure>
+        <figure class="shot" style="--o:21" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Baby Shower">
+          <div class="frame" data-src="assets/gallery-21.jpg">
+            <img src="assets/gallery-21.jpg" width="1600" height="1284" alt="Expecting mother in a silk saree and gold jewellery among leafy branches" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 21 / 22 <em>Baby Shower</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Expecting mother in a silk saree and gold jewellery among leafy branches</figcaption>
+        </figure>
+        <figure class="shot" style="--o:4" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Portrait">
+          <div class="frame" data-src="assets/gallery-04.jpg">
+            <img src="assets/gallery-04.jpg" width="1205" height="1600" alt="Child in a red tulle gown seated on a garden lawn" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 04 / 22 <em>Portrait</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Child in a red tulle gown seated on a garden lawn</figcaption>
+        </figure>
+      </div>
+      <div class="gallery__col gallery__col--2">
+        <figure class="shot" style="--o:2" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Bridal">
+          <div class="frame" data-src="assets/gallery-02.jpg">
+            <img src="assets/gallery-02.jpg" width="1600" height="1284" alt="Bride in a pink silk saree with a bouquet, beside a red scooter" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 02 / 22 <em>Bridal</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Bride in a pink silk saree with a bouquet, beside a red scooter</figcaption>
+        </figure>
+        <figure class="shot" style="--o:7" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Couple">
+          <div class="frame" data-src="assets/gallery-07.jpg">
+            <img src="assets/gallery-07.jpg" width="1600" height="1067" alt="Couple embracing in a leafy garden" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 07 / 22 <em>Couple</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Couple embracing in a leafy garden</figcaption>
+        </figure>
+        <figure class="shot" style="--o:14" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Wedding">
+          <div class="frame" data-src="assets/gallery-14.jpg">
+            <img src="assets/gallery-14.jpg" width="1600" height="1066" alt="Groom and bride holding a bouquet together outdoors" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 14 / 22 <em>Wedding</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Groom and bride holding a bouquet together outdoors</figcaption>
+        </figure>
+        <figure class="shot" style="--o:15" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Bridal">
+          <div class="frame" data-src="assets/gallery-15.jpg">
+            <img src="assets/gallery-15.jpg" width="1067" height="1600" alt="Bride photographed from below through her veil" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 15 / 22 <em>Bridal</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Bride photographed from below through her veil</figcaption>
+        </figure>
+        <figure class="shot" style="--o:16" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Portrait">
+          <div class="frame" data-src="assets/gallery-16.jpg">
+            <img src="assets/gallery-16.jpg" width="1600" height="1066" alt="Groom in a white shirt and veshti seated in an armchair" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 16 / 22 <em>Portrait</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Groom in a white shirt and veshti seated in an armchair</figcaption>
+        </figure>
+        <figure class="shot" style="--o:17" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Bridal">
+          <div class="frame" data-src="assets/gallery-17.jpg">
+            <img src="assets/gallery-17.jpg" width="1600" height="1408" alt="Black-and-white photograph of a bride on a balcony" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 17 / 22 <em>Bridal</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Black-and-white photograph of a bride on a balcony</figcaption>
+        </figure>
+        <figure class="shot" style="--o:13" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Bridal">
+          <div class="frame" data-src="assets/gallery-13.jpg">
+            <img src="assets/gallery-13.jpg" width="1096" height="1600" alt="Bride in a pink saree and gold jewellery, smiling" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 13 / 22 <em>Bridal</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Bride in a pink saree and gold jewellery, smiling</figcaption>
+        </figure>
+      </div>
+      <div class="gallery__col gallery__col--3">
+        <figure class="shot" style="--o:1" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Portrait">
+          <div class="frame" data-src="assets/gallery-01.jpg">
+            <img src="assets/gallery-01.jpg" width="1094" height="1600" alt="Child portrait in a red tulle gown under palm trees" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 01 / 22 <em>Portrait</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Child portrait in a red tulle gown under palm trees</figcaption>
+        </figure>
+        <figure class="shot" style="--o:5" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Bridal">
+          <div class="frame" data-src="assets/gallery-05.jpg">
+            <img src="assets/gallery-05.jpg" width="1600" height="1241" alt="Close-up of a bride in gold jewellery and henna, looking down" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 05 / 22 <em>Bridal</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Close-up of a bride in gold jewellery and henna, looking down</figcaption>
+        </figure>
+        <figure class="shot" style="--o:3" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Couple">
+          <div class="frame" data-src="assets/gallery-03.jpg">
+            <img src="assets/gallery-03.jpg" width="1800" height="1442" alt="Couple on a rocky hilltop, reflected in a rain pool" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 03 / 22 <em>Couple</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Couple on a rocky hilltop, reflected in a rain pool</figcaption>
+        </figure>
+        <figure class="shot" style="--o:8" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Couple">
+          <div class="frame" data-src="assets/gallery-08.jpg">
+            <img src="assets/gallery-08.jpg" width="1600" height="1055" alt="Woman in a blue gown seated on a hillside, her partner standing behind" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 08 / 22 <em>Couple</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Woman in a blue gown seated on a hillside, her partner standing behind</figcaption>
+        </figure>
+        <figure class="shot" style="--o:11" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Bridal">
+          <div class="frame" data-src="assets/gallery-11.jpg">
+            <img src="assets/gallery-11.jpg" width="1600" height="1285" alt="Black-and-white portrait of a bride beneath her veil" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 11 / 22 <em>Bridal</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Black-and-white portrait of a bride beneath her veil</figcaption>
+        </figure>
+        <figure class="shot" style="--o:19" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Baby Shower">
+          <div class="frame" data-src="assets/gallery-19.jpg">
+            <img src="assets/gallery-19.jpg" width="1600" height="1218" alt="Couple in rose garlands at a ceremony, the woman smiling with her eyes lowered" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 19 / 22 <em>Baby Shower</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Couple in rose garlands at a ceremony, the woman smiling with her eyes lowered</figcaption>
+        </figure>
+        <figure class="shot" style="--o:20" data-cursor="view"
+                data-title="[PROJECT NAME]" data-year="[PROJECT YEAR]" data-tag="Baby Shower">
+          <div class="frame" data-src="assets/gallery-20.jpg">
+            <img src="assets/gallery-20.jpg" width="1118" height="1600" alt="Expecting couple under a clear umbrella in a shower of blue paper hearts" loading="lazy" decoding="async" onerror="window.__imgFail(this)" />
+            <span class="vf" aria-hidden="true">
+              <i class="vf__c vf__c--tl"></i><i class="vf__c vf__c--tr"></i>
+              <i class="vf__c vf__c--bl"></i><i class="vf__c vf__c--br"></i>
+              <i class="vf__focus"></i>
+              <b class="vf__read">Frame 20 / 22 <em>Baby Shower</em></b>
+            </span>
+          </div>
+          <figcaption class="sr-only">Expecting couple under a clear umbrella in a shower of blue paper hearts</figcaption>
+        </figure>
+      </div>
+  </div>
 </section>
 
 <!-- ============================================================
-     9. FINAL FRAME
+     9. BRANDPARTNERS STUDIO
      ============================================================ -->
-<section class="final">
-  <div class="frame frame--final" data-src="assets/profile.jpg">
-    <img src="assets/Abi.jpg" alt="Ronald Abi" loading="lazy" onerror="window.__imgFail(this)" />
+<section class="ab-studio" id="studio" aria-labelledby="ab-studio-title">
+  <div class="ab-studio__copy">
+    <p class="ab-label" data-fade>BrandPartners Studio</p>
+    <h2 class="ab-h2" id="ab-studio-title" data-fade>Where Creativity Meets Vision.</h2>
+    <p class="ab-body" data-fade>
+      BrandPartners Studio is Ronald Abi’s advertising and photography studio in
+      Nagercoil. As its founder,
+      he took the step from photographer to entrepreneur, building a studio around the
+      same care for people, light and detail that has guided his own work for more than
+      twenty years.
+    </p>
+
+
+    <a class="ab-link" href="https://brandpartners.in" target="_blank" rel="noopener" data-cursor="link" data-fade>
+      Visit brandpartners.in <span aria-hidden="true">↗</span>
+    </a>
   </div>
-  <div class="final__type">
-    <!-- EDITABLE closing line -->
-    <h2 data-reveal><span>The story</span><span>continues.</span></h2>
-    <p class="final__brand" data-reveal>Brand Partners</p>
-    <p class="final__role" data-reveal>Founder<span class="sep"></span>Cinematographer</p>
+
+  <div class="ab-studio__media" data-fade>
+    <a class="frame ab-studio__frame ab-studio__logo" href="https://brandpartners.in" target="_blank" rel="noopener"
+       data-cursor="link" data-src="assets/brandpartners-logo.png">
+      <img src="assets/brandpartners-logo.png" width="1536" height="1024" loading="lazy" decoding="async"
+           alt="Brand Partners logo — advertising | photography" onerror="window.__imgFail(this)" />
+    </a>
   </div>
 </section>
 
 <!-- ============================================================
-     10. CONTACT (values intentionally empty)
+     10. PHILOSOPHY
      ============================================================ -->
-<section class="contact" id="contact">
-  <h2 class="sec-title">Contact</h2>
-  <dl class="contact__list">
-    <div><dt>Email</dt><dd><!-- email --></dd></div>
-    <div><dt>Phone</dt><dd><!-- phone --></dd></div>
-    <div><dt>Instagram</dt><dd><!-- @handle --></dd></div>
-    <div><dt>Location</dt><dd><!-- city --></dd></div>
+<section class="ab-philo" aria-labelledby="ab-philo-title">
+  <!-- IMAGE: one wide, cinematic photograph (landscape, ~2400px wide) -->
+  <div class="frame ab-philo__frame" data-src="assets/philosophy.jpg" aria-hidden="true">
+    <img src="assets/philosophy.jpg" width="2400" height="1501" loading="lazy" decoding="async"
+         alt="" onerror="window.__imgFail(this)" />
+  </div>
+
+  <div class="ab-philo__copy">
+    <p class="ab-label" data-fade>Philosophy</p>
+    <h2 class="ab-philo__title" id="ab-philo-title" data-fade>Every Picture Has a Story.</h2>
+    <p class="ab-philo__text" data-fade>
+      Great photography goes beyond capturing an image. It is about understanding people,
+      preserving emotions and creating photographs that remain meaningful over time.
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================
+     11. PROFESSIONAL IDENTITY
+     ============================================================ -->
+<section class="ab-identity" aria-labelledby="ab-id-title">
+  <header class="ab-section-head">
+    <p class="ab-label" data-fade>Profile</p>
+    <h2 class="ab-h2" id="ab-id-title" data-fade>Professional Identity</h2>
+  </header>
+
+  <dl class="ab-facts">
+    <div class="ab-fact" data-fade><dt>Profession</dt><dd>Professional Photographer</dd></div>
+    <div class="ab-fact" data-fade><dt>Studio</dt><dd>Founder – BrandPartners Studio</dd></div>
+    <div class="ab-fact" data-fade><dt>Experience</dt><dd>20+ Years of Experience</dd></div>
+    <div class="ab-fact" data-fade><dt>Based in</dt><dd>Nagercoil, Tamil Nadu</dd></div>
+    <div class="ab-fact" data-fade><dt>Specialisms</dt><dd>Portrait, Wedding &amp; Event Photography</dd></div>
   </dl>
+</section>
+
+<!-- ============================================================
+     12. CONTACT
+     ============================================================ -->
+<section class="ct" id="contact" aria-labelledby="ct-title">
+
+  <!-- INSTAGRAM: the handle without @ (fills the Instagram link) -->
+  <div class="contact__config" hidden data-instagram="brandpartnersphotography"></div>
+
+  <!-- background: Ronald's portrait, dark and faded, as texture only -->
+  <div class="ct__bg" aria-hidden="true">
+    <img src="assets/contact-portrait.jpg" width="1200" height="1500" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" />
+  </div>
+  <p class="ct__side" aria-hidden="true">Ronald Abi <span>—</span> Photographer <span>—</span> Nagercoil</p>
+
+  <div class="ct__inner">
+    <header class="ct__head">
+      <p class="ct__label"><span class="ct__dot" aria-hidden="true"></span>Contact</p>
+      <h2 class="ct__title" id="ct-title">
+        <span class="ct__line"><span>Let’s create</span></span>
+        <span class="ct__line"><span>something</span></span>
+        <span class="ct__line"><span><em>meaningful.</em></span></span>
+      </h2>
+      <p class="ct__text">Have a story worth capturing? Let’s connect and create something memorable.</p>
+    </header>
+
+    <ul class="ct__links">
+      <li>
+        <a class="ct__link" href="https://www.google.com/maps/search/?api=1&amp;query=Nagercoil%2C+Tamil+Nadu" target="_blank" rel="noopener" data-cursor="link">
+          <span class="ct__k"><b>01</b>Address</span>
+          <span class="ct__v">Nagercoil, <br>Tamil Nadu</span>
+          <span class="ct__go">Open in Maps <svg class="ct__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </a>
+      </li>
+      <li>
+        <a class="ct__link" data-channel="instagram" href="https://www.instagram.com/brandpartnersphotography/" target="_blank" rel="noopener" data-cursor="link">
+          <span class="ct__k"><b>02</b>Instagram</span>
+          <span class="ct__v" data-ig-label>@brandpartners<wbr>photography</span>
+          <span class="ct__go">Follow the work <svg class="ct__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </a>
+      </li>
+      <li>
+        <a class="ct__link" href="https://brandpartners.in" target="_blank" rel="noopener" data-cursor="link">
+          <span class="ct__k"><b>03</b>Website</span>
+          <span class="ct__v">brandpartners<wbr>.in</span>
+          <span class="ct__go">Visit the studio <svg class="ct__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </a>
+      </li>
+    </ul>
+
+    <p class="ct__meta">
+      <span>Nagercoil, India</span>
+      <span>Local time <time id="istClock">--:--</time> IST</span>
+    </p>
+  </div>
 </section>
 
 </main>
 
 <footer class="foot">
-  <span>Brand Partners</span>
-  <span>&copy; <span id="year"></span></span>
+  <span>&copy; <span id="year"></span> Ronald Abi <span class="foot__sep" aria-hidden="true">/</span> Brand Partners</span>
+  <span>Designed &amp; developed by <b>Primus Tech Labs</b></span>
 </footer>
 
 <!-- ============================================================

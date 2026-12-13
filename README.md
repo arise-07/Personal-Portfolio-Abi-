@@ -23,30 +23,33 @@ placeholder frame instead of a broken icon.
 
 | File | Used in | Best size |
 |---|---|---|
-| `hero.jpg` | Hero portrait | 1400×1750 (4:5) |
-| `profile.jpg` | Final full-bleed frame | 2400×1400 |
-| `camera.jpg` | Craft / camera HUD section | 1600×1200 (4:3) |
-| `brand-partners.jpg` | Brand Partners section | 1600×1200 |
-| `career-01.jpg` … `career-05.jpg` | Career timeline | 1600×1000 (16:10) |
-| `gallery-01.jpg` … `gallery-08.jpg` | Floating gallery | mixed, 1200–1800px wide |
+| `hero.png` | Hero portrait | 1400×1750 (4:5) |
+| `about-intro.jpg` | Introduction — feature image | 1200×1500 (4:5) |
+| `expertise-portrait.jpg` | Expertise — Portrait | 1200×1500 (4:5) |
+| `expertise-wedding.jpg` | Expertise — Wedding | 1200×1600 (3:4) |
+| `expertise-event.jpg` | Expertise — Event | 1600×900 (16:9) |
+| `gallery-01.jpg` … `gallery-22.jpg` | Masonry gallery | mixed, 1600–1800px long edge |
+| `brandpartners-logo.png` | BrandPartners Studio section (links to brandpartners.in) | 1536×1024 (3:2) |
+| `philosophy.jpg` | Full-width Philosophy section | 2400×1350, landscape |
+| `contact-portrait.jpg` | Contact — portrait of Ronald (blue suit) | 1200×1500 (4:5) |
+
+The files above are resized web copies (JPG, quality 80). The full-size
+originals are kept in `assets/originals/`, named `<slot>_<description>`,
+e.g. `gallery-02_bride-scooter.png`. They are not loaded by the page, so
+leave that folder out when deploying.
 
 ## Where to put text
 
 Everything editable is a bracketed placeholder in `index.html`:
 
 Name (RONALD ABI), tagline ("We Capture / Every Precious / Moment.") and
-"20+ Years of Experience" are already filled in. Still to fill:
+the About, Expertise, Studio, Philosophy and Identity copy are filled in. Still to fill:
 
-- Career — five stages, no years: The Beginning → Early Work →
-  Breakthrough → Brand Partners → Today. Edit `[EARLY CAREER]`,
-  `[CAREER MILESTONE]`, `[IMPORTANT PRODUCTION]` and each description
-  inside the `<article class="mile">` blocks. The stage name in
-  `.mile__year` is what shows in the big readout.
 - `[PROJECT NAME]` / `[PROJECT YEAR]` — each `<figure class="shot">` carries
   `data-title`, `data-year`, `data-tag`; the same values appear in its
   `<figcaption>`. Update both.
-- `[BRAND PARTNERS DESCRIPTION]` + craft section paragraphs
-- Contact values are deliberately empty — fill the `<dd>` elements.
+- Instagram: put the handle in `data-instagram` on `.contact__config` at
+  the top of the `#contact` section; the card's link and label update from it.
 
 ## Logo
 
@@ -56,23 +59,23 @@ Two placeholders, both marked with a comment:
    `<img src="assets/logo.svg" alt="Brand Partners" class="nav__logo-img">`
 2. Title card — `.title-card__brand`
 
-## Adding or removing career milestones
-
-Copy an `<article class="mile">` block. The timeline length, progress bar
-and active-year readout are all computed from however many exist.
-
 ## Adding gallery images
 
-Copy a `<figure class="shot shot--N">` block, bump the number, then add a
-position rule at the bottom of the gallery block in `style.css`:
+The gallery is three columns (`.gallery__col--1/2/3`) inside `#galleryGrid`.
+To add a photo:
 
-```css
-.shot--9{--w:clamp(180px,22vw,360px);--ar:4/5; left:12%; top:94%}
-```
+1. Save it as `assets/gallery-20.jpg` (next free number), about 1600px on
+   the long edge.
+2. Copy any `<figure class="shot">` block into the **shortest** column,
+   then change the image path, `width`/`height` (the photo's real size),
+   `alt`, `data-tag`, `style="--o:20"` (its position in the phone layout
+   and the fullscreen viewer) and the "Frame 20 / 20" readout.
+3. Update the frame total in `.gallery__count` and in every readout.
 
-`--w` = width, `--ar` = aspect ratio, `data-speed` = parallax speed,
-`data-depth` = 3D offset on mouse move. If you add many, raise
-`.gallery__stage { height: 300vh }`.
+Animations (all in `initGallery()` in `script.js`): aperture reveal on
+scroll, columns drifting at different speeds, a slight lean with scroll
+speed, the outlined word ribbon, and the viewfinder hover. On phones the
+columns collapse into one list; with reduced motion everything is static.
 
 ## Colors
 
@@ -93,5 +96,5 @@ Single source of truth at the top of `style.css`:
   first visit, gate `initIntro()` with `sessionStorage`.
 - `prefers-reduced-motion` disables the intro, Three.js scene and all
   scroll animation.
-- Mobile (≤820px): Three.js counts drop, the timeline turns vertical,
+- Mobile (≤820px): Three.js counts drop,
   the gallery becomes an offset stack, custom cursor is off.
